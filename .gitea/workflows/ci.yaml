@@ -5,6 +5,8 @@ on:
   pull_request:
 permissions:
   contents: read
+env:
+  GOPROXY: https://goproxy.cn,direct
 concurrency:
   group: core-${{ gitea.ref }}
   cancel-in-progress: true
@@ -47,7 +49,7 @@ jobs:
         with:
           path: cerunite-core
           persist-credentials: false
-      # cspell:ignore GOTOOLCHAIN dpkg esac mktemp
+      # cspell:ignore GOPROXY GOTOOLCHAIN dpkg esac mktemp
       - name: Install Go from the runner mirror
         shell: sh
         run: |
@@ -132,4 +134,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the production image
-        run: docker buildx build --output=type=cacheonly .
+        run: docker buildx build --build-arg GOPROXY --output=type=cacheonly .
