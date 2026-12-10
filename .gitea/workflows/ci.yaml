@@ -42,15 +42,42 @@ jobs:
         working-directory: .
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends bash ca-certificates gcc git libc6-dev python3
+          apt-get install -y --no-install-recommends bash ca-certificates curl gcc git libc6-dev python3
       - uses: actions/checkout@v4
         with:
           path: cerunite-core
           persist-credentials: false
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: cerunite-core/go.mod
-          cache-dependency-path: cerunite-core/go.sum
+      # cspell:ignore GOTOOLCHAIN dpkg esac mktemp
+      - name: Install Go from the runner mirror
+        shell: sh
+        run: |
+          set -eu
+          minimum=$(awk '$1 == "go" {print $2; exit}' go.mod)
+          test -n "$minimum"
+          current=$(GOTOOLCHAIN=local go env GOVERSION 2>/dev/null || true)
+          if [ -n "$current" ] && dpkg --compare-versions "${current#go}" ge "$minimum"; then
+            printf 'Using %s\n' "$current"
+            exit 0
+          fi
+
+          # 按运行器架构选取安装包，只有主次版本号时使用清单中的补丁版本
+          arch=$(dpkg --print-architecture)
+          checksums="$PWD/.gitea/go-archives.sha256"
+          archive=$(awk -v suffix=".linux-$arch.tar.gz" 'index($2, suffix) {print $2; exit}' "$checksums")
+          case "${archive%%.linux-*}" in
+            "go$minimum"|"go$minimum".*) ;;
+            *) printf 'No verified Go archive for %s on %s\n' "$minimum" "$arch" >&2; exit 1 ;;
+          esac
+
+          # 在任务临时目录校验并解压工具链，再把路径传给后续步骤
+          dest=$(mktemp -d "${RUNNER_TEMP:-/tmp}/cerunite-go.XXXXXX")
+          cd "$dest"
+          curl -fsSL --retry 3 -o "$archive" "http://mirrors.98e-1.net/golang/$archive"
+          sha256sum --check --ignore-missing "$checksums"
+          tar -xzf "$archive"
+          rm "$archive"
+          "$dest/go/bin/go" version
+          printf '%s\n' "$dest/go/bin" >> "$GITHUB_PATH"
       - run: npm ci --prefix .standards && npm run --prefix .standards check
       - name: Compare with the configured canonical standards
         env:
