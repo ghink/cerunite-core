@@ -1,0 +1,54 @@
+# 服务依次从命令行参数、CERUNITE_* 环境变量和此可选 YAML 文件读取设置，同一项取首个已配置的值
+# 注册策略、浏览器会话有效期和定时清理可在管理后台的账号与安全设置中修改
+development: false
+
+logging:
+  level: "info"
+
+server:
+  address: "127.0.0.1:8080"
+  # 只填写实际反向代理的 IP 地址或 CIDR 网段，列表为空时不信任任何代理
+  trusted_proxies: []
+
+# 可以在此预设公开 API 和账号站地址，也可以在安装向导中填写
+# urls:
+#   api: "https://api.example.com"
+#   account: "https://account.example.com"
+
+database:
+  host: "127.0.0.1"
+  port: 5432
+  name: "cerunite"
+  user: "cerunite"
+  password: ""
+  ssl_mode: "verify-full"
+  ssl_root_cert: ""
+  max_open: 12
+  max_idle: 3
+
+redis:
+  address: "127.0.0.1:6379"
+  password: ""
+  db: 0
+
+security:
+  # 安装向导默认在私有安装目录中生成密钥
+  # 自行管理密钥时须提供 encryption_key 和 signing_key_file
+  verification_key_files: [] # 接受新旧公钥的 PUBLIC KEY PEM 文件路径及通配符
+  # rp_id: "example.com"
+  password_concurrency: 2
+
+# 请在管理后台的连接器页面维护外部服务及其凭据
+# 媒体根目录由部署者配置，必须与数据库一并备份
+media:
+  directory: "./data/media"
+
+# 可填写 GeoIP2/GeoLite2 City 或 Country 格式的本地 MMDB 路径，留空时页面显示未知地区
+# 部署者自行取得授权数据库，定期替换文件并重启服务
+geolocation:
+  database_file: ""
+
+# SMTP、短信、Webhook 和对象存储若使用内网地址，须由部署者在下方填写允许访问的网段
+# 服务会自动固定公网端点的 DNS 解析结果
+delivery:
+  allowed_cidrs: []

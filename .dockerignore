@@ -1,0 +1,15 @@
+.git
+node_modules
+.cache
+**/node_modules
+**/.nuxt
+**/.output
+dist
+config.yaml
+config_debug.yaml
+.env
+.env.*
+secrets
+data
+*.pem
+*.log

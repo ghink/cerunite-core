@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerunite · 实例安装</title>
+<style>
+:root {
+  color-scheme: light;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  color: #192d33;
+  background: #f2f5f3;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 760px;
+  margin: 5vh auto;
+  padding: clamp(20px, 5vw, 52px);
+  background: white;
+  border: 1px solid #d7e2dc;
+  border-radius: 18px;
+}
+header {
+  color: #16614d;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+h1 {
+  font-size: clamp(27px, 5vw, 38px);
+  line-height: 1.2;
+  margin: 0.5em 0;
+}
+p {
+  color: #485858;
+}
+fieldset {
+  border: 0;
+  border-top: 1px solid #d7e2dc;
+  margin: 22px 0 0;
+  padding: 15px 0;
+}
+legend {
+  padding: 0 10px 0 0;
+  font-size: 1.13rem;
+  font-weight: 650;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 12px 18px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-weight: 550;
+}
+input,
+select {
+  width: 100%;
+  font: inherit;
+  padding: 9px 11px;
+  border: 1px solid #9bafa6;
+  border-radius: 7px;
+  background: white;
+  color: inherit;
+}
+button,
+.link {
+  display: inline-block;
+  background: #145944;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 18px;
+  margin-top: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #12836a;
+  outline-offset: 2px;
+}
+.error {
+  padding: 12px;
+  border-left: 4px solid #a02f28;
+  background: #fff1ef;
+  color: #76221c;
+}
+code {
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>Cerunite</header>
+    {{if eq .Stage "complete"}}
+      <h1>安装完成</h1>
+      <p>首位管理员账号已创建。请用刚设置的邮箱和密码登录账号站，等验证器显示下一组验证码后，再输入这组新码。</p>
+      <a class="link" href="{{.LoginURL}}">前往账号站</a>
+    {{else}}
+      <h1>初始化用户中心</h1>
+      {{if .Message}}<p role="alert" class="error">{{.Message}}</p>{{end}}
+      <form method="post" action="/setup">
+        {{if eq .Stage "configure"}}
+          <input type="hidden" name="token" value="{{.Token}}">
+          <input type="hidden" name="action" value="install">
+          <fieldset>
+            <legend>公开地址</legend>
+            <p>请输入两个站点的完整地址，地址中不要包含路径。如果站点分别使用 api.example.com 和 account.example.com，通行密钥域名应填 example.com。</p>
+            <div class="grid">
+              <label>API / OIDC 发行方
+                <input name="urls.api" type="url" required placeholder="https://api.example.com" value="{{.Config.URLs.API}}">
+              </label>
+              <label>账号站
+                <input name="urls.account" type="url" required placeholder="https://account.example.com" value="{{.Config.URLs.Account}}">
+              </label>
+              <label>通行密钥域名（RP ID）
+                <input name="security.rp_id" required placeholder="example.com" value="{{.Config.Security.RPID}}">
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>PostgreSQL</legend>
+            <div class="grid">
+              <label>主机<input name="database.host" required value="{{.Config.Database.Host}}"></label>
+              <label>端口<input type="number" name="database.port" min="1" max="65535" required value="{{.Config.Database.Port}}"></label>
+              <label>数据库<input name="database.name" required value="{{.Config.Database.Name}}"></label>
+              <label>用户<input name="database.user" required value="{{.Config.Database.User}}"></label>
+              <label>密码<input type="password" name="database.password" autocomplete="off"></label>
+              <label>TLS 模式
+                <select name="database.ssl_mode">
+                  {{range .Modes}}<option {{if eq . $.Config.Database.SSLMode}}selected{{end}}>{{.}}</option>{{end}}
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Redis</legend>
+            <div class="grid">
+              <label>主机和端口<input name="redis.address" required value="{{.Config.Redis.Address}}"></label>
+              <label>数据库编号<input type="number" name="redis.db" min="0" required value="{{.Config.Redis.DB}}"></label>
+              <label>密码<input type="password" name="redis.password" autocomplete="off"></label>
+            </div>
+            <p>服务会优先使用启动参数、环境变量和部署 YAML 中的连接设置。如果已在这些位置配置密码，可以将密码框留空。</p>
+          </fieldset>
+          <fieldset>
+            <legend>首位管理员</legend>
+            <div class="grid">
+              <label>登录邮箱<input type="email" autocomplete="username" name="admin_email" required value="{{.Email}}"></label>
+              <label>登录密码<input type="password" autocomplete="new-password" name="admin_password" required></label>
+            </div>
+            <p>请先把下方密钥添加到验证器，再输入它生成的六位动态验证码（TOTP）。验证码每 30 秒更新一次。</p>
+            <div class="grid">
+              <label>验证器密钥<input name="admin_totp" value="{{.Seed}}" readonly></label>
+              <label>当前验证码<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+            </div>
+          </fieldset>
+          <button type="submit">完成安装并启动</button>
+        {{else}}
+          <p>请在运行服务的主机上打开安装目录中的 <code>setup-token</code> 文件，把一次性凭据粘贴到下方，即可进入设置页。</p>
+          <label>安装凭据<input name="token" type="password" required autocomplete="off" autofocus></label>
+          <button type="submit">进入设置</button>
+        {{end}}
+      </form>
+    {{end}}
+  </main>
+</body>
+</html>

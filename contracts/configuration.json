@@ -1,0 +1,148 @@
+{
+  "environment_prefix": "CERUNITE",
+  "keys": [
+    {
+      "key": "database.host",
+      "type": "string",
+      "default": "127.0.0.1",
+      "environment": "CERUNITE_DATABASE_HOST"
+    },
+    {
+      "key": "database.max_idle",
+      "type": "integer",
+      "default": "3",
+      "environment": "CERUNITE_DATABASE_MAX_IDLE"
+    },
+    {
+      "key": "database.max_open",
+      "type": "integer",
+      "default": "12",
+      "environment": "CERUNITE_DATABASE_MAX_OPEN"
+    },
+    {
+      "key": "database.name",
+      "type": "string",
+      "default": "cerunite",
+      "environment": "CERUNITE_DATABASE_NAME"
+    },
+    {
+      "key": "database.password",
+      "type": "string",
+      "environment": "CERUNITE_DATABASE_PASSWORD"
+    },
+    {
+      "key": "database.port",
+      "type": "integer",
+      "default": "5432",
+      "environment": "CERUNITE_DATABASE_PORT"
+    },
+    {
+      "key": "database.ssl_mode",
+      "type": "string",
+      "default": "verify-full",
+      "environment": "CERUNITE_DATABASE_SSL_MODE"
+    },
+    {
+      "key": "database.ssl_root_cert",
+      "type": "string",
+      "environment": "CERUNITE_DATABASE_SSL_ROOT_CERT"
+    },
+    {
+      "key": "database.user",
+      "type": "string",
+      "default": "cerunite",
+      "environment": "CERUNITE_DATABASE_USER"
+    },
+    {
+      "key": "delivery.allowed_cidrs",
+      "type": "list of string",
+      "environment": "CERUNITE_DELIVERY_ALLOWED_CIDRS"
+    },
+    {
+      "key": "development",
+      "type": "boolean",
+      "default": "false",
+      "environment": "CERUNITE_DEVELOPMENT"
+    },
+    {
+      "key": "geolocation.database_file",
+      "type": "string",
+      "environment": "CERUNITE_GEOLOCATION_DATABASE_FILE"
+    },
+    {
+      "key": "logging.level",
+      "type": "string",
+      "environment": "CERUNITE_LOGGING_LEVEL"
+    },
+    {
+      "key": "media.directory",
+      "type": "string",
+      "default": "data/media",
+      "environment": "CERUNITE_MEDIA_DIRECTORY"
+    },
+    {
+      "key": "redis.address",
+      "type": "string",
+      "default": "127.0.0.1:6379",
+      "environment": "CERUNITE_REDIS_ADDRESS"
+    },
+    {
+      "key": "redis.db",
+      "type": "integer",
+      "default": "0",
+      "environment": "CERUNITE_REDIS_DB"
+    },
+    {
+      "key": "redis.password",
+      "type": "string",
+      "environment": "CERUNITE_REDIS_PASSWORD"
+    },
+    {
+      "key": "security.encryption_key",
+      "type": "string",
+      "environment": "CERUNITE_SECURITY_ENCRYPTION_KEY"
+    },
+    {
+      "key": "security.password_concurrency",
+      "type": "integer",
+      "default": "2",
+      "environment": "CERUNITE_SECURITY_PASSWORD_CONCURRENCY"
+    },
+    {
+      "key": "security.rp_id",
+      "type": "string",
+      "environment": "CERUNITE_SECURITY_RP_ID"
+    },
+    {
+      "key": "security.signing_key_file",
+      "type": "string",
+      "environment": "CERUNITE_SECURITY_SIGNING_KEY_FILE"
+    },
+    {
+      "key": "security.verification_key_files",
+      "type": "list of string",
+      "environment": "CERUNITE_SECURITY_VERIFICATION_KEY_FILES"
+    },
+    {
+      "key": "server.address",
+      "type": "string",
+      "default": "127.0.0.1:8080",
+      "environment": "CERUNITE_SERVER_ADDRESS"
+    },
+    {
+      "key": "server.trusted_proxies",
+      "type": "list of string",
+      "environment": "CERUNITE_SERVER_TRUSTED_PROXIES"
+    },
+    {
+      "key": "urls.account",
+      "type": "string",
+      "environment": "CERUNITE_URLS_ACCOUNT"
+    },
+    {
+      "key": "urls.api",
+      "type": "string",
+      "environment": "CERUNITE_URLS_API"
+    }
+  ]
+}

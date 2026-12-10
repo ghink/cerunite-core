@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "sourceDigest": "3fbab20d99b1a99be49c3e3f9c8f62b88c4c60374903b73a6099dd486e7d695e",
+  "project": "cerunite-core",
+  "go": true,
+  "script": false,
+  "files": {
+    "check.mjs": "348e2b9cf9baf6363a1b5695b0efcfac91eb6dee7944abb9f12f98ceee1605b2",
+    "verify-canonical.sh": "971b018759f235172e9b8b6b0a289614b91b32e7cf976dbbc86d2231e52cd673",
+    "source-standards.mjs": "8c82c2db7efedba17a748230111efaf7e500edcf13f57341a6668f765d2b331d",
+    "comment-rules.mjs": "9fee4066670ee70aaeb9ba5ce2bf49bdb7bd42fa109f749ff220451cec66e62d",
+    "spelling.mjs": "abb09561c0008ce16bcf074653ffd5ac93c169887569e8d138cb4fe79e2437c9",
+    "spelling.test.mjs": "1db84549132719edb8b956c42034b5655d324aab609283380ed105dd0f236dca",
+    "source-standards.test.mjs": "c1d1883aa014548a888e6142aae70bf10b1a5d531cf13e2f9815eed103c8eaf7",
+    "sql-standards.mjs": "cd54ed643b34c7ae420d3027cbe058ef7968686e84d5528a3d6a1cf7a2c2d237",
+    "sql-standards.test.mjs": "0382264ec19f7c5020ce3da6607dad15cbd0b18ef310f624a035194a61d6b7f2",
+    "infrastructure-standards.mjs": "9fcd91fad4db1dbdf47b531ff6c38bd0565bdddd6c0ed93002faef7b829cef04",
+    "infrastructure-standards.test.mjs": "0542325ec70a28ac9c9ac73ad087d30356ddfa5bdcae4eddd909b15c7c7dbae4",
+    "python-comments.py": "95a35abecef0728e4c60c5e5ce6df495570a4c632395a03b03e1e22e1db0a594",
+    "project-rules.md": "3f3c3340c2a6384e479c4c8068a6a973d2615d0903cc369afebb120306d4dd2b",
+    "standards/main.go": "57dc07040970d34bc2129072a43f576e4fb4a86fdf40667e93eef68aa1fbdcf2",
+    "standards/main_test.go": "b9c397a77dc53153587d881fce8d56d86ee9542e3e0a99ef3656763c92363e23",
+    "release-api.mjs": "4b06df1c4abd88393c00ddb7ffea89d180883d663e9d2d290bd98d193ad90ccf",
+    "api-review/declarations.mjs": "6f65bccd4bdd93f22c2ca6bc98c23e80b9bb01c20202c10d9480e5c320c01fcc",
+    "api-review/difference.mjs": "6556c5184748791675f95f602d3d29b46bbbd355fd9f60f06c56c472eceb0f98",
+    "api-review/surfaces.mjs": "d8fc21b804bc67a83d46a8a2d36a0c56baf0a9f61dbead94e5e18fb2d86a9034",
+    "api-surface/main.go": "08f485a7e90043fa9b9acfa775733b9abefe459592e46f5efb7f05379d79a46c",
+    "package.json": "abe2413ddc7131d3cbac28b79c2074b9b9afa90de8ed45dd3c0b3e8001b521fd",
+    "package-lock.json": "c883f8445914cc9fcb2e8b726bfefaaae6a911d23d2a4ba90e4c7888d0fdbc83",
+    "cspell.json": "68f36c8a4f53dd6343d5dece86e6166934530a352fcd5c0f4da77f7db7b6318b",
+    ".gitignore": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+  }
+}

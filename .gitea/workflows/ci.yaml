@@ -1,0 +1,108 @@
+name: Verify core
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: core-${{ gitea.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: node-24-debian
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: cerunite
+          POSTGRES_PASSWORD: integration-test-only
+          POSTGRES_DB: cerunite_test
+        options: >-
+          --health-cmd "pg_isready -U cerunite -d cerunite_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # 作业容器通过同一网络中的服务名访问数据库和缓存
+      CERUNITE_TEST_POSTGRES: postgres://cerunite:integration-test-only@postgres:5432/cerunite_test?sslmode=disable
+      CERUNITE_TEST_REDIS: redis:6379
+      CERUNITE_TEST_SDK_NODE: node
+      CERUNITE_TEST_REQUIRE: CERUNITE_TEST_POSTGRES,CERUNITE_TEST_REDIS,CERUNITE_TEST_SDK_NODE
+    defaults:
+      run:
+        working-directory: cerunite-core
+    steps:
+      - name: Install the tools for standards checks and Go race tests
+        shell: sh
+        working-directory: .
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends bash ca-certificates gcc git libc6-dev python3
+      - uses: actions/checkout@v4
+        with:
+          path: cerunite-core
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cerunite-core/go.mod
+          cache-dependency-path: cerunite-core/go.sum
+      - run: npm ci --prefix .standards && npm run --prefix .standards check
+      - name: Compare with the configured canonical standards
+        env:
+          CERUNITE_STANDARDS_URL: ${{ vars.CERUNITE_STANDARDS_URL }}
+          CERUNITE_STANDARDS_REF: ${{ vars.CERUNITE_STANDARDS_REF }}
+        run: bash .standards/verify-canonical.sh
+      - name: Check out cerunite-sdk-ts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ gitea.repository_owner }}/cerunite-sdk-ts
+          ref: ${{ vars.CERUNITE_SDK_REF || 'main' }}
+          path: cerunite-sdk-ts
+          token: ${{ secrets.CERUNITE_CI_READ_TOKEN || secrets.GITEA_TOKEN }}
+          persist-credentials: false
+      - name: Check out cerunite-sdk-go
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ gitea.repository_owner }}/cerunite-sdk-go
+          ref: ${{ vars.CERUNITE_GO_SDK_REF || 'main' }}
+          path: cerunite-sdk-go
+          token: ${{ secrets.CERUNITE_CI_READ_TOKEN || secrets.GITEA_TOKEN }}
+          persist-credentials: false
+      - name: Build the TypeScript SDK for the integration probes
+        working-directory: cerunite-sdk-ts
+        run: npm ci && npm run build
+      - name: Compare the SDK catalogue, error codes and response shapes with this revision
+        working-directory: cerunite-sdk-ts
+        env:
+          CERUNITE_CORE_ROOT: ../cerunite-core
+        run: npm run check:contract
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go vet -tags no_otel ./...
+      - run: go test -race -tags no_otel ./...
+      - name: Check static analysis and reachable dependency advisories
+        run: |
+          go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 -tags no_otel ./...
+      - name: Verify the local lab build
+        run: go test -tags locallab ./internal/service/oidc -run '^TestLocalLabRejectsOrdinaryConfiguration$'
+
+  image:
+    needs: backend
+    runs-on: node-24-alpine
+    defaults:
+      run:
+        shell: sh
+    steps:
+      - name: Install the image build tools
+        run: apk add --no-cache ca-certificates docker-cli docker-cli-buildx git
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the production image
+        run: docker buildx build --output=type=cacheonly .

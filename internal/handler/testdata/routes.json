@@ -1,0 +1,3661 @@
+[
+  {
+    "method": "GET",
+    "path": "/.well-known/openid-configuration",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler/browserauth.Discovery"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/apps",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.Apps"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/account/apps/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.RevokeApp"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/account/avatar",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.RemoveAccountAvatar"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/avatar",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.UploadAccountAvatar"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/contact",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.AccountContact"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/contact/code",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.AccountContactCode"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/deletion-request",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.AccountDeletionRequest"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/deletion-request",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireRecent",
+      "handler/middleware.RequireOriginal"
+    ],
+    "handler": "handler/browserauth.SubmitAccountDeletion"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/deletion-request/:id/withdraw",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.WithdrawAccountDeletion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/identities",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.AccountIdentities"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/account/identities/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.UnlinkAccountIdentity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/logout-all",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.LogoutAllAccountSessions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/passkeys",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.AccountPasskeys"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/account/passkeys/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.DeleteAccountPasskey"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/passkeys/begin",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.BeginAccountPasskey"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/passkeys/finish",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.FinishAccountPasskey"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/password",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.AccountPassword"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/personal-tokens",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.AccountPersonalTokens"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/personal-tokens",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.CreateAccountPersonalToken"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/account/personal-tokens/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.RevokeAccountPersonalToken"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/personal-tokens/:id/rotate",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.RotateAccountPersonalToken"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/account/profile",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.AccountProfile"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/recovery-codes",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireRecent",
+      "handler/middleware.RequireOriginal"
+    ],
+    "handler": "handler/browserauth.AccountRecoveryCodes"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/account/sessions",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.AccountSessions"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/account/sessions/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.RevokeAccountSession"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/totp/begin",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.BeginAccountTOTP"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/totp/confirm",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.ConfirmAccountTOTP"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/account/totp/disable",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/browserauth.DisableAccountTOTP"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin-auth/elevate",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireElevation"
+    ],
+    "handler": "handler/browserauth.ElevateRecent"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin-auth/logout",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/browserauth.Logout"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin-auth/passkey/begin",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireElevation"
+    ],
+    "handler": "handler/browserauth.ElevatePasskeyBegin"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin-auth/passkey/finish",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireElevation"
+    ],
+    "handler": "handler/browserauth.ElevatePasskeyFinish"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin-auth/reauth",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/browserauth.Reauth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin-auth/reauth/code",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/browserauth.ReauthenticationCode"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin-auth/session",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/browserauth.Session"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin-auth/totp",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireElevation"
+    ],
+    "handler": "handler/browserauth.ElevateTOTP"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/audit",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Audit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/audit/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.AuditDetail"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/audit/events",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.AuditEvents"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/audit/export",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.AuditExport"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/clients",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Clients"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/clients",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.CreateClient"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.DeleteClient"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.ClientDetail"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UpdateClient"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/clients/:id/logout-deliveries",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.ClientLogoutDeliveries"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/clients/:id/mini-programs",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.ClientMiniPrograms"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/clients/:id/mini-programs/direct",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.SaveDirectMini"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/clients/:id/rotate-secret",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.RotateClientSecret"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/connectors",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Connectors"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/connectors",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.SaveConnector"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/connectors/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.DeleteConnector"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/connectors/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.SaveConnector"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/connectors/:id/test",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.TestWebhook"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/deletion-requests",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.DeletionRequests"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/deliveries",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Deliveries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/deliveries/:id/retry",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.RetryDelivery"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/dynamic-clients",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.DynamicClients"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/dynamic-clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.DeleteDynamicClient"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/dynamic-clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UpdateDynamicClient"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/invitations",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.PendingInvitations"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/invitations",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.Invite"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/invitations/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.RevokeInvitation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/management-credentials",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/managementapi.ListCredentials"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/management-credentials",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/managementapi.CreateCredential"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/management-credentials/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/managementapi.RevokeCredential"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/management-credentials/:id/rotate",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/managementapi.RotateCredential"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/mini-programs",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Connections"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/mini-programs",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.CreateConnection"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/mini-programs/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.DeletePendingConnection"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/mini-programs/:id/activate",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.ActivateConnection"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/mini-programs/:id/authorize",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.AuthoriseConnection"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/mini-programs/:id/disconnect",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.DisconnectConnection"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/notifications/sms/test",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.TestSMSNotification"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/notifications/test",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.TestNotification"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/platforms",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Platforms"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/platforms",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.SavePlatform"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/platforms/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.DeletePlatform"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/platforms/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.SavePlatform"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/security/unlock",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UnlockIdentifier"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/settings",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/settings",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UpdateSettings"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/signing-keys",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.SigningKeys"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/signing-keys/reload",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.ReloadSigningKeys"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/stats",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Stats"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.Users"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.CreateUser"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.DeleteUser"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users/:uid",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.UserDetail"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/users/:uid",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserUpdate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users/:uid/apps",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.UserApplications"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/apps/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserAppDelete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users/:uid/audit",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.UserAudit"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/avatar",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserAvatarRemove"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/avatar",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserAvatarUpload"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/deletion-requests/:id/review",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.ReviewDeletionRequest"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/factors/:kind",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserFactorDelete"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/factors/:kind/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserFactorDelete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users/:uid/identities",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.UserIdentities"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/identities/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserIdentityDelete"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users/:uid/impersonations",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.ImpersonationTickets"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/impersonations",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.CreateImpersonationTicket"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/impersonations/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.RevokeImpersonationTicket"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users/:uid/lockout",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.UserLockout"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/logout-all",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserLogout"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/password",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserPassword"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/password-link",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.PasswordLink"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/users/:uid/sessions",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin"
+    ],
+    "handler": "handler/adminapi.UserSessions"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/sessions/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.UserSessionDelete"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/temporary-password",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.RevokeTemporaryPassword"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/temporary-password",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.SetTemporaryPassword"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/:uid/totp-pause",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.ResumeUserTOTP"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/users/:uid/totp-pause",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "transport/browser.AdminAudience",
+      "handler/middleware.RequireAdmin",
+      "handler/middleware.RequireRecent"
+    ],
+    "handler": "handler/adminapi.PauseUserTOTP"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/code",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/browserauth.Captcha",
+      "handler/browserauth.Source"
+    ],
+    "handler": "handler/browserauth.Code"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/code/login",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.CodeLogin"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/link",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/browserauth.Captcha",
+      "handler/browserauth.Source"
+    ],
+    "handler": "handler/browserauth.RequestLink"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/link/complete",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.CompleteLink"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/link/inspect",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.InspectLink"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/browserauth.Captcha",
+      "handler/browserauth.Source"
+    ],
+    "handler": "handler/browserauth.Login"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireSession"
+    ],
+    "handler": "handler/browserauth.Logout"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/mfa",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.MFA"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/passkey/begin",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.PasskeyBegin"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/passkey/finish",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.PasskeyFinish"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/password/complete",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.CompletePasswordChange"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/reauth",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireSession"
+    ],
+    "handler": "handler/browserauth.Reauth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/reauth/code",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireSession"
+    ],
+    "handler": "handler/browserauth.ReauthenticationCode"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.Register"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/reset",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.Reset"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/session",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.Session"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/device/claim",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.DeviceClaim"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/device/interaction/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.DeviceInteraction"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/device/interaction/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount",
+      "handler/middleware.RequireOriginal"
+    ],
+    "handler": "handler/browserauth.DeviceDecide"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/oidc/interaction/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler/browserauth.Interaction"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/oidc/interaction/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI",
+      "handler/middleware.RequireAccount"
+    ],
+    "handler": "handler/browserauth.Decide"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/public/config",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "middleware/cors.New",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.accountAPI"
+    ],
+    "handler": "handler.publicConfiguration"
+  },
+  {
+    "method": "*",
+    "path": "/authorize",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "*",
+    "path": "/authorize/callback",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "*",
+    "path": "/device_authorization",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "*",
+    "path": "/end_session",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "GET",
+    "path": "/healthz",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders"
+    ],
+    "handler": "handler.healthCheck"
+  },
+  {
+    "method": "*",
+    "path": "/keys",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "GET",
+    "path": "/logout/complete",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/browserauth.CompleteLogout"
+  },
+  {
+    "method": "POST",
+    "path": "/management/revoke",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/managementapi.RevokeToken"
+  },
+  {
+    "method": "POST",
+    "path": "/management/token",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/managementapi.Token"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/clients",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.Clients"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/clients",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.MachineCreateClient"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.DeleteClient"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Read"
+    ],
+    "handler": "handler/adminapi.ClientDetail"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.MachineUpdateClient"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/clients/:id/rotate-secret",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.RotateClientSecret"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/connectors",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.Connectors"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/dynamic-clients",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.DynamicClients"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/dynamic-clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.DeleteDynamicClient"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/dynamic-clients/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UpdateDynamicClient"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/invitations",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.PendingInvitations"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/invitations",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.Invite"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/invitations/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.RevokeInvitation"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/mini-programs",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.Connections"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/mini-programs",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.CreateConnection"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/mini-programs/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.DeletePendingConnection"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/mini-programs/:id/activate",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.ActivateConnection"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/mini-programs/:id/authorize",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.AuthoriseConnection"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/mini-programs/:id/disconnect",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.DisconnectConnection"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/users",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.Users"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/users",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.MachineCreateUser"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/users/:uid",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.DeleteUser"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/users/:uid",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Read"
+    ],
+    "handler": "handler/adminapi.UserDetail"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/users/:uid",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.MachineUpdateUser"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/users/:uid/apps",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.UserApplications"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/users/:uid/apps/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UserAppDelete"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/users/:uid/factors/:kind",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UserFactorDelete"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/users/:uid/factors/:kind/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UserFactorDelete"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/users/:uid/identities",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.UserIdentities"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/users/:uid/identities/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UserIdentityDelete"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/users/:uid/logout-all",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UserLogout"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/users/:uid/password",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UserPassword"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/users/:uid/password-link",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.PasswordLink"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/users/:uid/sessions",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.ReadWithQuery"
+    ],
+    "handler": "handler/adminapi.UserSessions"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/users/:uid/sessions/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/managementapi.Boundary",
+      "handler/managementapi.Write"
+    ],
+    "handler": "handler/adminapi.UserSessionDelete"
+  },
+  {
+    "method": "GET",
+    "path": "/media/avatars/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler.publicAvatar"
+  },
+  {
+    "method": "POST",
+    "path": "/native/v1/cancel",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/nativeauth.Guard"
+    ],
+    "handler": "handler/nativeauth.Handler.Cancel-fm"
+  },
+  {
+    "method": "POST",
+    "path": "/native/v1/interaction",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/nativeauth.Guard"
+    ],
+    "handler": "handler/nativeauth.Handler.Associate-fm"
+  },
+  {
+    "method": "POST",
+    "path": "/native/v1/login",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/nativeauth.Guard"
+    ],
+    "handler": "handler/nativeauth.Handler.Begin-fm"
+  },
+  {
+    "method": "POST",
+    "path": "/native/v1/result",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/nativeauth.Guard"
+    ],
+    "handler": "handler/nativeauth.Handler.Result-fm"
+  },
+  {
+    "method": "*",
+    "path": "/oauth/introspect",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "*",
+    "path": "/oauth/token",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "GET",
+    "path": "/oidc/deny",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler/browserauth.Deny"
+  },
+  {
+    "method": "GET",
+    "path": "/oidc/resume",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler/browserauth.Resume"
+  },
+  {
+    "method": "GET",
+    "path": "/personal/v1/apps",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/personalapi.Boundary"
+    ],
+    "handler": "handler/personalapi.Apps"
+  },
+  {
+    "method": "DELETE",
+    "path": "/personal/v1/apps/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/personalapi.Boundary"
+    ],
+    "handler": "handler/personalapi.RevokeApp"
+  },
+  {
+    "method": "GET",
+    "path": "/personal/v1/me",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/personalapi.Boundary"
+    ],
+    "handler": "handler/personalapi.Me"
+  },
+  {
+    "method": "GET",
+    "path": "/personal/v1/sessions",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/personalapi.Boundary"
+    ],
+    "handler": "handler/personalapi.Sessions"
+  },
+  {
+    "method": "DELETE",
+    "path": "/personal/v1/sessions/:id",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler/personalapi.Boundary"
+    ],
+    "handler": "handler/personalapi.RevokeSession"
+  },
+  {
+    "method": "GET",
+    "path": "/platforms/:platform/return",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/platformauth.Handler.PlatformReturn-fm"
+  },
+  {
+    "method": "GET",
+    "path": "/platforms/authorization/:result",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/platformauth.PlatformReturnPage"
+  },
+  {
+    "method": "GET",
+    "path": "/platforms/wechat/events",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/platformauth.WechatCallback"
+  },
+  {
+    "method": "POST",
+    "path": "/platforms/wechat/events",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/platformauth.WechatCallback"
+  },
+  {
+    "method": "GET",
+    "path": "/platforms/wechat/launch",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody"
+    ],
+    "handler": "handler/platformauth.Handler.WechatLaunch-fm"
+  },
+  {
+    "method": "*",
+    "path": "/revoke",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  },
+  {
+    "method": "*",
+    "path": "/userinfo",
+    "guards": [
+      "middleware/requestid.New",
+      "handler.requestLog",
+      "handler.recoverRequest",
+      "handler.securityHeaders",
+      "handler.requireCryptography",
+      "handler.negotiateLocale",
+      "handler/middleware.AuditContext",
+      "handler.limitRequestBody",
+      "handler.limitIssuerAddress"
+    ],
+    "handler": "handler.registerProtocolRoutes"
+  }
+]

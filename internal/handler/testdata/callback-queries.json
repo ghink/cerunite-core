@@ -1,0 +1,14 @@
+[
+  { "query": "", "valid": true },
+  { "query": "?tenant=blue&tag=first&tag=second", "valid": true },
+  { "query": "?target=next?state%3D1", "valid": true },
+  { "query": "?state=checkout", "valid": false },
+  { "query": "?%63ode=return", "valid": false },
+  { "query": "?error=", "valid": false },
+  { "query": "?error_description=message", "valid": false },
+  { "query": "?error_uri=help", "valid": false },
+  { "query": "?iss=instance", "valid": false },
+  { "query": "?session_state=ready", "valid": false },
+  { "query": "?tenant=%", "valid": false },
+  { "query": "?tenant=blue;tag=first", "valid": false }
+]

@@ -1,0 +1,1417 @@
+[
+  {
+    "code": "access_forbidden",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "account_already_exists",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "account_audience_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "account_authentication_required",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "account_deletion_confirmation",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "account_identifier_taken",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "account_security_setup_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "account_session_expired",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "administrator_access_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "administrator_account_disabled",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "administrator_authentication_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "administrator_creation_rejected",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "administrator_email_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "administrator_enrolment_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "administrator_factor_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "administrator_interactive_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "administrator_passkey_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "administrator_phone_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "administrator_self_change_rejected",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "administrator_session_expired",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "alipay_keys_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "application_callback_removed",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "application_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "application_login_expired",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "application_policy_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "application_redirect_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "application_registration_unavailable",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "application_type_immutable",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "application_unavailable",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "association_account_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "association_account_exists",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "audit_export_limit",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "audit_persistence",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "authentication_denied",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "authentication_locked",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "authentication_rate_limited",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "authentication_required",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "authentication_verification",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "authorisation_authentication_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "authorisation_callback_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "authorisation_request_expired",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "avatar_storage_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "avatar_storage_in_use",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "avatar_storage_transfer",
+    "kind": "upstream",
+    "status": 502
+  },
+  {
+    "code": "avatar_storage_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "avatar_upload_limit",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "avatar_upload_not_configured",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "avatar_url_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "brand_image_url_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "brand_text_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "breach_connector_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "cache_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "callback_origin_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "callback_port_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "captcha_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "captcha_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "captcha_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "cli_administrator_usage",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "cli_usage",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "client_header_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "client_metadata_address",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "client_metadata_identity",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "client_metadata_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "client_metadata_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "confidential_application_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "connector_capability_in_use",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "connector_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "connector_credentials_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "connector_credentials_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "connector_enabled",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "connector_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "connector_limit",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "connector_not_configured",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "connector_not_found",
+    "kind": "not_found",
+    "status": 404
+  },
+  {
+    "code": "connector_policy_referenced",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "connectors_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "consent_decision_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "contact_identifier_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "contact_in_use",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "contact_ownership_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "contact_reauthentication_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "contact_reauthentication_unavailable",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "contact_registration_unavailable",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "contact_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "credential_name_too_long",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "csrf_invalid",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "custom_data_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "database_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "default_mail_template_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "delegated_applications_connected",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "deletion_approval_confirmation",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "deletion_decision_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "deletion_reason_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "deletion_reason_length_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "deletion_request_processed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "deletion_review_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "deletion_status_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "delivery_queue",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "delivery_retry_rejected",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "device_authorisation_expired",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "direct_platform_credentials_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "display_name_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "display_name_too_long",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "dynamic_application_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "dynamic_client_conflict",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "dynamic_client_retained",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "dynamic_client_unavailable",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "dynamic_metadata_read_only",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "email_account_exists",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "email_delivery_not_configured",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "email_domain_blocked",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "email_domain_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "email_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "enabled_public_application_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_address",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_callback_origin",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_choice",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_code_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_collection_size",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_duplicate",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_incompatible",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_json",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_notification_query",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_notification_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_number_range",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_open_id_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_parameter_name",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_parameter_order",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_sender_unavailable",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_text",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_text_length",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_translations",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_type",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "field_unknown",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "identity_settings_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "image_content_type_required",
+    "kind": "unsupported_media",
+    "status": 415
+  },
+  {
+    "code": "image_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "image_processing_busy",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "impersonation_client",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "interaction_authentication",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "interaction_consumed",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "interaction_incomplete",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "internal_error",
+    "kind": "internal",
+    "status": 500
+  },
+  {
+    "code": "invitation_email_exists",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "json_content_type_required",
+    "kind": "unsupported_media",
+    "status": 415
+  },
+  {
+    "code": "last_administrator_deletion",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "last_administrator_factor",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "last_administrator_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "legal_url_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "link_request_queue",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "logout_receipt_expired",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "logout_url_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "logout_url_length",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "mail_template_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "maintenance_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "management_credential_limit",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "media_type_unsupported",
+    "kind": "unsupported_media",
+    "status": 415
+  },
+  {
+    "code": "message_connector_referenced",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "message_routes_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "native_interaction_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "native_login_expired",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "native_platform_login_rejected",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_access_denied",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_authorisation_pending",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_client_rejected",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_expired_token",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_invalid_client",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "oauth_invalid_grant",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_invalid_request",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_invalid_scope",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_method_not_allowed",
+    "kind": "method_not_allowed",
+    "status": 405
+  },
+  {
+    "code": "oauth_request_uri_unsupported",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_service_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "oauth_slow_down",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_temporarily_unavailable",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "oauth_unauthorised_client",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oauth_unsupported_grant_type",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "oidc_access_token_invalid",
+    "kind": "unauthenticated",
+    "status": 401
+  },
+  {
+    "code": "oidc_family_revocation_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "origin_untrusted",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "original_authentication_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "passkey_capacity_reached",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "passkey_reauthentication_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "password_blocked_word",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "password_breach_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "password_breached",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "password_byte_length",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "password_classes",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "password_length",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "password_recovery_channel_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "password_repeated",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "password_unchanged",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "password_user_info",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "personal_password_recovery_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "personal_token_limit",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "phone_country_code_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "phone_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "platform_app_id_mismatch",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_app_id_registered",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_application_in_use",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_application_unavailable",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_authorisation_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_authorisation_connected",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_authorisation_credentials_unavailable",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_authorisation_state_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_authorisation_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "platform_authorisation_unverified",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_configuration_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_connection_input_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "platform_connection_limit",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_connection_retained",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_connection_unavailable",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_credentials_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "platform_identity_immutable",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "platform_identity_linked",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_input",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "platform_not_configured",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "platform_rejected",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "platform_signature",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "platform_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "policy_cache_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "policy_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "profile_address",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_address_field",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_birthdate",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_field",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_locale",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_object",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_text",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_timezone",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "profile_url",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "public_application_required",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "reauthentication_locked",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "recent_authentication_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "recent_mfa_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "record_not_found",
+    "kind": "not_found",
+    "status": 404
+  },
+  {
+    "code": "recovery_method_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "registration_profile_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "registration_unavailable",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "request_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "request_rate_limited",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "request_too_large",
+    "kind": "too_large",
+    "status": 413
+  },
+  {
+    "code": "resource_conflict",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "resource_not_found",
+    "kind": "not_found",
+    "status": 404
+  },
+  {
+    "code": "search_text_too_long",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "second_factor_locked",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "second_factor_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "security_email_connector_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "security_sms_connector_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "service_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "session_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "settings_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "signing_key_reload_failed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "sms_template_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "storage_location_in_use",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "template_variable_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "temporary_access_account_disabled",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "temporary_access_duration_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "temporary_password_length_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "timestamp_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "totp_already_enabled",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "totp_code_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "totp_enrolment_expired",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "totp_not_enabled",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "uid_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "user_deletion_confirmation",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "user_filter_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "user_not_found",
+    "kind": "not_found",
+    "status": 404
+  },
+  {
+    "code": "user_profile_changed",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "username_authentication_required",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "username_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "username_taken",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "verification_delivery_limited",
+    "kind": "rate_limited",
+    "status": 429
+  },
+  {
+    "code": "verification_delivery_unavailable",
+    "kind": "unavailable",
+    "status": 503
+  },
+  {
+    "code": "verification_expired",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "verification_purpose_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "verified_account_disabled",
+    "kind": "forbidden",
+    "status": 403
+  },
+  {
+    "code": "verified_account_missing",
+    "kind": "not_found",
+    "status": 404
+  },
+  {
+    "code": "verified_email_account_required",
+    "kind": "conflict",
+    "status": 409
+  },
+  {
+    "code": "we_chat_credentials_invalid",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "webhook_event_unsupported",
+    "kind": "invalid",
+    "status": 400
+  },
+  {
+    "code": "webhook_not_enabled",
+    "kind": "conflict",
+    "status": 409
+  }
+]

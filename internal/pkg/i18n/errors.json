@@ -1,0 +1,1198 @@
+{
+  "access_forbidden": {
+    "zh-CN": "无权执行此操作",
+    "en": "Access denied"
+  },
+  "account_already_exists": {
+    "zh-CN": "此联系方式已有账号，请登录或找回密码。",
+    "en": "This contact already has an account. Sign in or recover your password."
+  },
+  "account_audience_required": {
+    "zh-CN": "请先登录个人账号",
+    "en": "Account authentication required"
+  },
+  "account_authentication_required": {
+    "zh-CN": "请先登录个人账号",
+    "en": "Account authentication required"
+  },
+  "account_deletion_confirmation": {
+    "zh-CN": "请输入你的 UID 确认注销申请",
+    "en": "Enter your UID to confirm the deletion request"
+  },
+  "account_identifier_taken": {
+    "zh-CN": "用户名、邮箱或手机号已被使用",
+    "en": "Username, email or phone number is already in use"
+  },
+  "account_security_setup_required": {
+    "zh-CN": "请先在账号中心完成所需的安全设置",
+    "en": "Complete the required account security settings in the account centre first"
+  },
+  "account_session_expired": {
+    "zh-CN": "个人会话已失效，请重新登录",
+    "en": "Personal session expired. Sign in again"
+  },
+  "administrator_access_required": {
+    "zh-CN": "需要系统管理员身份",
+    "en": "Administrator access required"
+  },
+  "administrator_account_disabled": {
+    "zh-CN": "请先恢复账号，再授予系统管理员身份",
+    "en": "Restore the account before granting system administrator status"
+  },
+  "administrator_authentication_required": {
+    "zh-CN": "请先验证管理身份",
+    "en": "Administrator authentication required"
+  },
+  "administrator_creation_rejected": {
+    "zh-CN": "请先创建普通用户并绑定 MFA，再设置管理员身份",
+    "en": "Create a standard user and set up MFA before granting administrator status"
+  },
+  "administrator_email_required": {
+    "en": "Administrator email required",
+    "zh-CN": "管理员尚未绑定邮箱"
+  },
+  "administrator_enrolment_required": {
+    "zh-CN": "请先让用户绑定 TOTP 或 Passkey，再授予系统管理员身份",
+    "en": "The user must link TOTP or a passkey before receiving system administrator status"
+  },
+  "administrator_factor_required": {
+    "zh-CN": "管理员登录需要 TOTP 或通行密钥",
+    "en": "Administrator login requires TOTP or a passkey"
+  },
+  "administrator_interactive_required": {
+    "zh-CN": "管理员账号必须通过网页验证后管理",
+    "en": "Administrator accounts require interactive management"
+  },
+  "administrator_passkey_required": {
+    "zh-CN": "关闭管理员 TOTP 前请先添加通行密钥",
+    "en": "Add a passkey before disabling administrator TOTP"
+  },
+  "administrator_phone_required": {
+    "zh-CN": "当前管理员未绑定手机号",
+    "en": "The current administrator has no linked phone number"
+  },
+  "administrator_self_change_rejected": {
+    "zh-CN": "请在个人账号设置中管理自己的安全信息；管理员身份和账号状态需由其他管理员变更",
+    "en": "Manage your own security in personal account settings. Another administrator must change your administrator or account status"
+  },
+  "administrator_session_expired": {
+    "zh-CN": "管理会话已失效，请重新登录",
+    "en": "Administration session expired. Sign in again"
+  },
+  "alipay_keys_invalid": {
+    "zh-CN": "支付宝 RSA2 密钥无效",
+    "en": "Invalid Alipay RSA2 keys"
+  },
+  "application_callback_removed": {
+    "zh-CN": "应用回调地址已不再登记",
+    "en": "Application callback is no longer registered"
+  },
+  "application_login_expired": {
+    "zh-CN": "应用登录请求已过期，请返回应用重试",
+    "en": "The application sign-in request expired. Return to the application and try again"
+  },
+  "application_policy_invalid": {
+    "zh-CN": "应用令牌、认证策略或范围无效",
+    "en": "Invalid application token policy, authentication policy or scopes"
+  },
+  "application_redirect_invalid": {
+    "zh-CN": "应用或精确回调地址无效",
+    "en": "Invalid application or exact redirect URLs"
+  },
+  "application_registration_unavailable": {
+    "zh-CN": "此应用暂不支持注册新账号",
+    "en": "Registration is unavailable for this application"
+  },
+  "application_type_immutable": {
+    "zh-CN": "不能修改应用类型",
+    "en": "Application type cannot be changed"
+  },
+  "application_unavailable": {
+    "zh-CN": "应用不可用",
+    "en": "Application is unavailable"
+  },
+  "association_account_changed": {
+    "zh-CN": "账号信息已变化，请重新验证联系方式",
+    "en": "Account details changed; verify the contact again"
+  },
+  "association_account_exists": {
+    "zh-CN": "此联系方式已注册，请重新验证后确认关联",
+    "en": "An account now exists; verify the contact again before linking"
+  },
+  "audit_export_limit": {
+    "zh-CN": "导出最多 10000 条，请缩小查询时间范围",
+    "en": "Exports are limited to 10000 records. Narrow the time range"
+  },
+  "audit_persistence": {
+    "zh-CN": "审计记录暂时无法保存",
+    "en": "Audit persistence unavailable"
+  },
+  "authentication_denied": {
+    "zh-CN": "身份验证失败",
+    "en": "Authentication failed"
+  },
+  "authentication_locked": {
+    "zh-CN": "此登录标识已暂时锁定，请稍后重试",
+    "en": "This sign-in identifier is temporarily locked. Try again later"
+  },
+  "authentication_rate_limited": {
+    "zh-CN": "尝试次数过多，请稍后重试",
+    "en": "Too many attempts"
+  },
+  "authentication_required": {
+    "zh-CN": "请先登录",
+    "en": "Authentication required"
+  },
+  "authentication_verification": {
+    "zh-CN": "身份验证失败或验证已过期",
+    "en": "Authentication failed or verification expired"
+  },
+  "authorisation_authentication_required": {
+    "zh-CN": "请重新登录以完成授权",
+    "en": "Sign in again to complete authorisation"
+  },
+  "authorisation_callback_invalid": {
+    "zh-CN": "授权回调无效，请重新发起登录",
+    "en": "The authorisation callback is invalid; start signing in again"
+  },
+  "authorisation_request_expired": {
+    "zh-CN": "授权请求已失效，请返回应用重新发起授权",
+    "en": "This authorisation request is no longer valid. Return to the application to start again."
+  },
+  "avatar_storage_changed": {
+    "zh-CN": "头像存储配置已变更，请重新上传",
+    "en": "Avatar storage changed; retry upload"
+  },
+  "avatar_storage_in_use": {
+    "zh-CN": "该存储仍有头像或待清理的图片，暂时不能删除",
+    "en": "Storage still contains avatars or pending cleanup"
+  },
+  "avatar_storage_transfer": {
+    "zh-CN": "头像存储暂不可用，请稍后重试",
+    "en": "Avatar storage is unavailable"
+  },
+  "avatar_storage_unavailable": {
+    "zh-CN": "头像存储暂不可用，请稍后重试",
+    "en": "Avatar storage is unavailable"
+  },
+  "avatar_upload_limit": {
+    "zh-CN": "待处理的图片过多，请稍后重试",
+    "en": "Too many pending uploads; retry later"
+  },
+  "avatar_upload_not_configured": {
+    "zh-CN": "管理员尚未配置头像上传",
+    "en": "Avatar uploads are not configured"
+  },
+  "avatar_url_invalid": {
+    "zh-CN": "头像地址无效或图片不可用",
+    "en": "The avatar address is invalid or the image is unavailable"
+  },
+  "brand_image_url_invalid": {
+    "zh-CN": "品牌图片必须是 HTTPS URL",
+    "en": "Brand images must use HTTPS URLs"
+  },
+  "brand_text_invalid": {
+    "zh-CN": "品牌名称或标语无效",
+    "en": "Invalid brand name or tagline"
+  },
+  "breach_connector_required": {
+    "zh-CN": "请先配置泄露密码检查连接器",
+    "en": "Configure a breach-check connector first"
+  },
+  "callback_origin_invalid": {
+    "en": "Invalid callback origin",
+    "zh-CN": "回调地址来源无效"
+  },
+  "callback_port_invalid": {
+    "en": "Invalid callback port",
+    "zh-CN": "回调地址端口无效"
+  },
+  "cache_unavailable": {
+    "zh-CN": "缓存服务暂不可用",
+    "en": "Cache service temporarily unavailable"
+  },
+  "captcha_invalid": {
+    "zh-CN": "人机验证无效或已过期，请重试",
+    "en": "Human verification is invalid or expired. Try again"
+  },
+  "captcha_required": {
+    "zh-CN": "请先完成人机验证",
+    "en": "Complete human verification first"
+  },
+  "captcha_unavailable": {
+    "zh-CN": "人机验证暂不可用，请稍后重试",
+    "en": "Human verification is unavailable. Try again later"
+  },
+  "cli_administrator_usage": {
+    "en": "Invalid administrator command usage",
+    "zh-CN": "管理员命令用法无效"
+  },
+  "cli_usage": {
+    "en": "Invalid command usage",
+    "zh-CN": "命令用法无效"
+  },
+  "client_header_required": {
+    "zh-CN": "缺少客户端标识",
+    "en": "Client header required"
+  },
+  "client_metadata_address": {
+    "en": "Client metadata address not public",
+    "zh-CN": "应用信息地址必须使用公网地址"
+  },
+  "client_metadata_identity": {
+    "en": "Client metadata identifier mismatch",
+    "zh-CN": "应用信息标识不匹配"
+  },
+  "client_metadata_invalid": {
+    "en": "Invalid client metadata",
+    "zh-CN": "应用信息无效"
+  },
+  "client_metadata_unavailable": {
+    "en": "Client metadata temporarily unavailable",
+    "zh-CN": "暂时无法读取应用信息"
+  },
+  "confidential_application_required": {
+    "zh-CN": "需要机密客户端",
+    "en": "Confidential application required"
+  },
+  "connector_capability_in_use": {
+    "zh-CN": "请先停用该能力当前启用的连接器",
+    "en": "Disable the current connector for this capability first"
+  },
+  "connector_changed": {
+    "zh-CN": "连接器已变更，请刷新后再保存",
+    "en": "Connector changed; reload before saving"
+  },
+  "connector_credentials_required": {
+    "zh-CN": "修改连接器的目标地址时需要重新填写其凭据",
+    "en": "Enter the connector credentials again when changing its destination"
+  },
+  "connector_credentials_unavailable": {
+    "zh-CN": "连接器凭据暂不可用",
+    "en": "Connector credentials unavailable"
+  },
+  "connector_enabled": {
+    "zh-CN": "请先停用连接器再删除",
+    "en": "Disable the connector before deleting"
+  },
+  "connector_invalid": {
+    "zh-CN": "连接器配置无效，请检查必填项、字段和凭据",
+    "en": "Invalid connector configuration"
+  },
+  "connector_limit": {
+    "zh-CN": "连接器数量已达上限",
+    "en": "Connector limit reached"
+  },
+  "connector_not_configured": {
+    "en": "Connector not configured",
+    "zh-CN": "尚未配置连接器"
+  },
+  "connector_not_found": {
+    "en": "Connector not found",
+    "zh-CN": "连接器不存在"
+  },
+  "connector_policy_referenced": {
+    "zh-CN": "请先在系统设置中关闭泄露密码检查，再停用或删除此连接器",
+    "en": "Turn off breached-password checks in instance settings before disabling or deleting this connector"
+  },
+  "connectors_unavailable": {
+    "en": "Connectors unavailable",
+    "zh-CN": "连接器暂不可用"
+  },
+  "consent_decision_required": {
+    "zh-CN": "请确认是否授权",
+    "en": "A consent decision is required"
+  },
+  "contact_identifier_invalid": {
+    "zh-CN": "邮箱或国际格式手机号无效",
+    "en": "Invalid email or international phone number"
+  },
+  "contact_in_use": {
+    "zh-CN": "此邮箱地址或手机号已被使用",
+    "en": "This email address or phone number is already in use"
+  },
+  "contact_ownership_required": {
+    "zh-CN": "修改登录联系方式前，请确认已核实其归属",
+    "en": "Confirm ownership before changing sign-in contacts"
+  },
+  "contact_reauthentication_required": {
+    "zh-CN": "请使用发送到你联系方式的验证码确认身份后继续",
+    "en": "Confirm a verification code sent to your contact to continue"
+  },
+  "contact_reauthentication_unavailable": {
+    "zh-CN": "此账号不能使用验证码确认身份",
+    "en": "Verification code confirmation is unavailable for this account"
+  },
+  "contact_registration_unavailable": {
+    "zh-CN": "此联系方式暂不支持注册",
+    "en": "Registration is unavailable for this contact"
+  },
+  "contact_required": {
+    "zh-CN": "邮箱和手机号至少保留一项",
+    "en": "Keep at least one email address or phone number"
+  },
+  "credential_name_too_long": {
+    "zh-CN": "名称最多 80 个字符",
+    "en": "Name must contain at most 80 characters"
+  },
+  "csrf_invalid": {
+    "zh-CN": "请求验证已失效，请刷新后重试",
+    "en": "Invalid CSRF token"
+  },
+  "custom_data_invalid": {
+    "zh-CN": "自定义数据必须是 16 KiB 以内的 JSON 对象",
+    "en": "Custom data must be a JSON object within 16 KiB"
+  },
+  "database_unavailable": {
+    "zh-CN": "服务暂时不可用，请稍后重试",
+    "en": "The service is temporarily unavailable; try again later"
+  },
+  "default_mail_template_required": {
+    "zh-CN": "默认语言必须有可用的邮件模板",
+    "en": "The default language must have an available email template"
+  },
+  "delegated_applications_connected": {
+    "zh-CN": "请先断开客户小程序的授权连接再删除",
+    "en": "Disconnect delegated applications before deleting"
+  },
+  "deletion_approval_confirmation": {
+    "zh-CN": "请输入用户 UID 确认通过注销",
+    "en": "Enter the user UID to approve account deletion"
+  },
+  "deletion_decision_invalid": {
+    "zh-CN": "请选择通过或驳回注销申请",
+    "en": "Choose whether to approve or reject the deletion request"
+  },
+  "deletion_reason_invalid": {
+    "zh-CN": "驳回原因包含无效字符",
+    "en": "The rejection reason contains invalid characters"
+  },
+  "deletion_reason_length_invalid": {
+    "zh-CN": "驳回原因需要 1–1000 个字符",
+    "en": "The rejection reason must contain 1–1000 characters"
+  },
+  "deletion_request_processed": {
+    "zh-CN": "注销申请已处理，请刷新页面",
+    "en": "The deletion request has already been processed; refresh the page"
+  },
+  "deletion_review_required": {
+    "zh-CN": "用户有待审核的注销申请，请通过注销审核处理",
+    "en": "This user has a pending deletion request; use the account deletion review process"
+  },
+  "deletion_status_invalid": {
+    "zh-CN": "注销申请状态无效",
+    "en": "Invalid deletion request status"
+  },
+  "delivery_queue": {
+    "zh-CN": "投递队列暂时不可用",
+    "en": "Delivery queue unavailable"
+  },
+  "delivery_retry_rejected": {
+    "zh-CN": "只能重试失败的投递",
+    "en": "Only failed deliveries can be retried"
+  },
+  "device_authorisation_expired": {
+    "zh-CN": "设备授权无效或已过期，请返回原设备重试",
+    "en": "Device authorisation is invalid or expired"
+  },
+  "direct_platform_credentials_required": {
+    "zh-CN": "请在应用详情中管理自有小程序凭据",
+    "en": "Manage owned mini-program credentials in the application details"
+  },
+  "display_name_invalid": {
+    "zh-CN": "昵称需要 1–80 个字符",
+    "en": "Display name must contain 1–80 characters"
+  },
+  "display_name_too_long": {
+    "zh-CN": "昵称不能超过 80 个字符",
+    "en": "Display name must contain at most 80 characters"
+  },
+  "dynamic_application_changed": {
+    "zh-CN": "动态应用版本已变化，请刷新后重试",
+    "en": "Dynamic application version changed; reload and retry"
+  },
+  "dynamic_client_conflict": {
+    "en": "Dynamic client version changed",
+    "zh-CN": "应用信息已更新，请刷新后重试"
+  },
+  "dynamic_client_retained": {
+    "zh-CN": "此应用的登记尚未过期，或仍有阻断、授权、令牌或会话关联，暂时不能删除",
+    "en": "This application is still fresh, blocked or linked to authorisation, tokens or sessions and cannot be removed yet"
+  },
+  "dynamic_client_unavailable": {
+    "en": "Dynamic client unavailable",
+    "zh-CN": "应用暂不可用"
+  },
+  "dynamic_metadata_read_only": {
+    "zh-CN": "动态应用元数据为只读，请使用动态应用管理操作",
+    "en": "Dynamic application metadata is read-only; use dynamic application management"
+  },
+  "email_account_exists": {
+    "zh-CN": "此邮箱已有账号，请直接登录或找回密码",
+    "en": "An account already uses this email. Sign in or recover your password"
+  },
+  "email_delivery_not_configured": {
+    "zh-CN": "请先配置 SMTP 邮件投递",
+    "en": "Configure SMTP email delivery first"
+  },
+  "email_domain_blocked": {
+    "zh-CN": "此邮箱域名不允许注册或绑定",
+    "en": "Email domain not permitted"
+  },
+  "email_domain_invalid": {
+    "zh-CN": "邮箱域名仅填写完整域名，不包含 @ 或通配符",
+    "en": "Enter complete email domains without @ or wildcards"
+  },
+  "email_invalid": {
+    "zh-CN": "邮箱格式无效",
+    "en": "Invalid email address"
+  },
+  "enabled_public_application_required": {
+    "zh-CN": "请选择已启用的 public 应用",
+    "en": "Select an enabled public application"
+  },
+  "field_address": {
+    "zh-CN": "配置地址不符合允许的 URL 格式",
+    "en": "The configuration address does not match the permitted URL format"
+  },
+  "field_callback_origin": {
+    "zh-CN": "退出通知地址必须与已登记的登录回调地址同源",
+    "en": "The notification address must match a registered callback origin"
+  },
+  "field_choice": {
+    "zh-CN": "配置值不属于支持的选项",
+    "en": "Choose a supported configuration option"
+  },
+  "field_code_required": {
+    "zh-CN": "验证码模板必须包含验证码",
+    "en": "Verification templates must include the verification code"
+  },
+  "field_collection_size": {
+    "zh-CN": "配置列表的条目数量超出允许范围",
+    "en": "The configuration collection size is outside the permitted range"
+  },
+  "field_duplicate": {
+    "zh-CN": "配置列表包含重复条目",
+    "en": "The configuration collection contains duplicate values"
+  },
+  "field_incompatible": {
+    "zh-CN": "此配置与应用类型不兼容",
+    "en": "This configuration value is incompatible with the application type"
+  },
+  "field_json": {
+    "zh-CN": "配置内容必须是有效的 JSON 对象",
+    "en": "Configuration must be a valid JSON object"
+  },
+  "field_notification_query": {
+    "zh-CN": "退出通知地址包含无效查询参数或保留的 iss、sid 参数",
+    "en": "The notification address contains malformed query parameters or reserved iss or sid parameters"
+  },
+  "field_notification_required": {
+    "zh-CN": "请先填写退出通知地址，再启用登录标识传递",
+    "en": "Set a notification address before enabling session identifiers"
+  },
+  "field_number_range": {
+    "zh-CN": "配置数值超出允许范围",
+    "en": "The configuration number is outside the permitted range"
+  },
+  "field_open_id_required": {
+    "zh-CN": "应用授权范围必须包含 openid",
+    "en": "Application scopes must include openid"
+  },
+  "field_parameter_name": {
+    "zh-CN": "模板参数名称包含不支持的标识符字符",
+    "en": "Template parameter names must use supported identifier characters"
+  },
+  "field_parameter_order": {
+    "zh-CN": "模板参数顺序必须完整包含每个参数，且不能重复",
+    "en": "Template parameter order must include every mapped parameter exactly once"
+  },
+  "field_required": {
+    "zh-CN": "缺少必填配置项",
+    "en": "A required configuration value is missing"
+  },
+  "field_sender_unavailable": {
+    "zh-CN": "请选择已启用且符合此发送渠道的连接器",
+    "en": "Choose an enabled connector for the required delivery channel"
+  },
+  "field_text": {
+    "zh-CN": "配置文本包含无效或不允许的字符",
+    "en": "The configuration text contains invalid or prohibited characters"
+  },
+  "field_text_length": {
+    "zh-CN": "配置文本长度超出允许范围",
+    "en": "The configuration text length is outside the permitted range"
+  },
+  "field_translations": {
+    "zh-CN": "配置翻译包含无效语言标签或文本",
+    "en": "The configuration translations contain unsupported languages or invalid text"
+  },
+  "field_type": {
+    "zh-CN": "配置值的数据类型不正确",
+    "en": "The configuration value has the wrong type"
+  },
+  "field_unknown": {
+    "zh-CN": "配置包含不支持的字段",
+    "en": "Configuration contains an unsupported field"
+  },
+  "http_400": {
+    "zh-CN": "请求无效",
+    "en": "Bad request"
+  },
+  "http_401": {
+    "zh-CN": "请先登录",
+    "en": "Authentication required"
+  },
+  "http_403": {
+    "zh-CN": "无权执行此操作",
+    "en": "Access denied"
+  },
+  "http_404": {
+    "zh-CN": "未找到请求的内容",
+    "en": "Not found"
+  },
+  "http_405": {
+    "zh-CN": "请求方法不支持",
+    "en": "Method not allowed"
+  },
+  "http_408": {
+    "zh-CN": "请求超时",
+    "en": "Request timed out"
+  },
+  "http_409": {
+    "zh-CN": "请求与当前状态冲突",
+    "en": "Request conflicts with current state"
+  },
+  "http_410": {
+    "zh-CN": "请求的内容已失效",
+    "en": "Resource is no longer available"
+  },
+  "http_413": {
+    "zh-CN": "请求内容过大",
+    "en": "Request body is too large"
+  },
+  "http_415": {
+    "zh-CN": "不支持的请求格式",
+    "en": "Unsupported media type"
+  },
+  "http_422": {
+    "zh-CN": "无法处理此请求",
+    "en": "Unable to process the request"
+  },
+  "http_429": {
+    "zh-CN": "请求过于频繁，请稍后重试",
+    "en": "Too many requests"
+  },
+  "http_500": {
+    "zh-CN": "服务内部错误，请稍后重试",
+    "en": "Internal server error"
+  },
+  "http_501": {
+    "zh-CN": "此功能尚未实现",
+    "en": "Not implemented"
+  },
+  "http_502": {
+    "zh-CN": "上游服务发生错误",
+    "en": "Upstream service error"
+  },
+  "http_503": {
+    "zh-CN": "服务暂不可用",
+    "en": "Service unavailable"
+  },
+  "identity_settings_invalid": {
+    "zh-CN": "密码策略、锁定阈值或品牌名称无效",
+    "en": "Invalid password policy, lockout threshold or brand name"
+  },
+  "image_content_type_required": {
+    "zh-CN": "请上传二进制图片文件",
+    "en": "Binary image request required"
+  },
+  "image_invalid": {
+    "zh-CN": "请上传不超过 5 MiB、1600 万像素的 JPEG、PNG 或 WebP 图片",
+    "en": "Use a JPEG, PNG or WebP image up to 5 MiB and 16 megapixels"
+  },
+  "image_processing_busy": {
+    "zh-CN": "图片处理中，请稍后重试",
+    "en": "Image processing is busy; retry shortly"
+  },
+  "impersonation_client": {
+    "en": "Invalid impersonation client",
+    "zh-CN": "模拟登录的应用无效"
+  },
+  "interaction_authentication": {
+    "en": "Fresh authentication required",
+    "zh-CN": "请重新验证身份"
+  },
+  "interaction_consumed": {
+    "en": "Interaction already used",
+    "zh-CN": "授权请求已使用"
+  },
+  "interaction_incomplete": {
+    "en": "Interaction incomplete",
+    "zh-CN": "请先完成授权确认"
+  },
+  "internal_error": {
+    "zh-CN": "服务内部错误，请稍后重试",
+    "en": "Internal server error"
+  },
+  "invitation_email_exists": {
+    "zh-CN": "邮箱已注册，请在用户详情发送重置链接",
+    "en": "Email already registered. Send a reset link from user details"
+  },
+  "json_content_type_required": {
+    "zh-CN": "请使用 JSON 请求",
+    "en": "JSON request required"
+  },
+  "last_administrator_deletion": {
+    "zh-CN": "最后一位系统管理员不能申请注销，请先转交管理身份",
+    "en": "The last active administrator must transfer administration before requesting deletion"
+  },
+  "last_administrator_factor": {
+    "zh-CN": "请至少保留一种管理员身份验证方式",
+    "en": "Keep at least one administrator authentication factor"
+  },
+  "last_administrator_required": {
+    "zh-CN": "必须保留至少一位正常使用的系统管理员",
+    "en": "At least one active system administrator must remain"
+  },
+  "legal_url_invalid": {
+    "zh-CN": "协议与隐私链接必须是 HTTPS URL",
+    "en": "Terms and privacy links must be HTTPS URLs"
+  },
+  "link_request_queue": {
+    "zh-CN": "暂时无法受理邮件链接请求，请稍后重试",
+    "en": "Email link requests are temporarily unavailable; try again later"
+  },
+  "logout_receipt_expired": {
+    "zh-CN": "退出页面已过期或已经使用，请返回登录页",
+    "en": "This sign-out page has expired or has already been used; return to sign in"
+  },
+  "logout_url_invalid": {
+    "en": "Invalid registered logout url",
+    "zh-CN": "应用退出地址无效"
+  },
+  "logout_url_length": {
+    "en": "Logout return url too long",
+    "zh-CN": "退出返回地址过长"
+  },
+  "mail_template_invalid": {
+    "zh-CN": "验证码模板需包含 {{code}}，主题不超过 200 字节，正文不超过 4000 字节",
+    "en": "Verification templates require {{code}}, with a subject up to 200 bytes and a body up to 4000 bytes"
+  },
+  "maintenance_unavailable": {
+    "zh-CN": "维护服务暂时不可用，请稍后重试",
+    "en": "Maintenance is temporarily unavailable. Try again later"
+  },
+  "management_credential_limit": {
+    "zh-CN": "最多保留 100 个有效机器管理凭证",
+    "en": "You can have up to 100 active management credentials"
+  },
+  "media_type_unsupported": {
+    "zh-CN": "不支持的请求格式",
+    "en": "Unsupported media type"
+  },
+  "message_connector_referenced": {
+    "zh-CN": "请先取消此连接器的发送用途分配",
+    "en": "Remove message delivery assignments before disabling or deleting this connector"
+  },
+  "message_routes_invalid": {
+    "zh-CN": "请选择用途对应且已启用的连接器",
+    "en": "Choose an enabled connector for this message type"
+  },
+  "native_interaction_changed": {
+    "zh-CN": "当前验证步骤已变化，请刷新后继续",
+    "en": "Interaction changed; inspect the current step"
+  },
+  "native_login_expired": {
+    "zh-CN": "小程序登录无效或已过期，请返回应用重新发起",
+    "en": "Mini-program login is invalid or expired; restart from the application"
+  },
+  "native_platform_login_rejected": {
+    "zh-CN": "平台登录无法验证，请重新获取平台 code",
+    "en": "Platform login could not be verified; obtain a fresh platform code"
+  },
+  "oauth_access_denied": {
+    "zh-CN": "授权请求已被拒绝",
+    "en": "The authorisation request was denied"
+  },
+  "oauth_authorisation_pending": {
+    "zh-CN": "用户尚未完成授权",
+    "en": "The user has not completed authorisation yet"
+  },
+  "oauth_client_rejected": {
+    "zh-CN": "应用未知或不能用于此请求",
+    "en": "The application is unknown or cannot be used for this request"
+  },
+  "oauth_expired_token": {
+    "zh-CN": "设备验证码已过期",
+    "en": "The device code has expired"
+  },
+  "oauth_invalid_client": {
+    "zh-CN": "应用身份验证失败",
+    "en": "Application authentication failed"
+  },
+  "oauth_invalid_grant": {
+    "zh-CN": "授权凭据无效、已过期或已被使用",
+    "en": "The grant is invalid, expired or already used"
+  },
+  "oauth_invalid_request": {
+    "zh-CN": "协议请求无效",
+    "en": "The protocol request is invalid"
+  },
+  "oauth_invalid_scope": {
+    "zh-CN": "请求的权限范围无效",
+    "en": "The requested scope is invalid"
+  },
+  "oauth_method_not_allowed": {
+    "zh-CN": "此协议端点不接受该请求方法",
+    "en": "This protocol endpoint does not accept the request method"
+  },
+  "oauth_request_uri_unsupported": {
+    "zh-CN": "此服务不支持通过 URI 引用授权请求",
+    "en": "Referenced authorisation requests are unsupported"
+  },
+  "oauth_service_unavailable": {
+    "zh-CN": "服务暂时不可用，请稍后重试",
+    "en": "The service is temporarily unavailable; try again later"
+  },
+  "oauth_slow_down": {
+    "zh-CN": "轮询过于频繁，请降低频率",
+    "en": "Polling is too frequent; slow down"
+  },
+  "oauth_temporarily_unavailable": {
+    "zh-CN": "请求过多，请稍后重试",
+    "en": "Too many requests; try again later"
+  },
+  "oauth_unauthorised_client": {
+    "zh-CN": "应用无权使用此授权方式",
+    "en": "The application is not authorised to use this grant"
+  },
+  "oauth_unsupported_grant_type": {
+    "zh-CN": "不支持此授权方式",
+    "en": "This grant type is not supported"
+  },
+  "oidc_access_token_invalid": {
+    "zh-CN": "访问令牌无效、已过期或已撤销",
+    "en": "The access token is invalid, expired or revoked"
+  },
+  "oidc_family_revocation_unavailable": {
+    "zh-CN": "令牌撤销暂时不可用，请稍后重试",
+    "en": "Token revocation is temporarily unavailable. Try again later"
+  },
+  "origin_untrusted": {
+    "zh-CN": "不受信任的请求来源",
+    "en": "Untrusted origin"
+  },
+  "original_authentication_required": {
+    "zh-CN": "请使用原有登录方式重新登录后再修改安全设置",
+    "en": "Sign in with your original method before changing security settings"
+  },
+  "passkey_capacity_reached": {
+    "zh-CN": "通行密钥数量已达上限",
+    "en": "Passkey limit reached"
+  },
+  "passkey_reauthentication_required": {
+    "zh-CN": "请使用通行密钥重新验证身份",
+    "en": "Use your passkey to authenticate again"
+  },
+  "password_blocked_word": {
+    "zh-CN": "密码包含禁止使用的词语",
+    "en": "Password contains a blocked word"
+  },
+  "password_breach_unavailable": {
+    "zh-CN": "泄露密码检查暂不可用，请稍后重试",
+    "en": "Password breach check unavailable"
+  },
+  "password_breached": {
+    "zh-CN": "该密码出现在已知泄露记录中，请更换密码",
+    "en": "Password found in breach records"
+  },
+  "password_byte_length": {
+    "en": "Password must contain 12 to 128 bytes",
+    "zh-CN": "密码须为 12 至 128 字节"
+  },
+  "password_classes": {
+    "zh-CN": "密码字符种类不符合要求，请检查密码要求",
+    "en": "Password character requirements not met"
+  },
+  "password_length": {
+    "zh-CN": "密码长度不符合要求，请检查密码要求",
+    "en": "Password length requirements not met"
+  },
+  "password_recovery_channel_required": {
+    "zh-CN": "启用密码到期前，请先配置可用的邮箱或短信投递渠道",
+    "en": "Configure email or SMS delivery before enabling password expiry"
+  },
+  "password_repeated": {
+    "zh-CN": "请勿使用重复字符或重复片段作为密码",
+    "en": "Password contains repeated characters or segments"
+  },
+  "password_unchanged": {
+    "zh-CN": "新密码不能与当前密码相同",
+    "en": "The new password must differ from the current password"
+  },
+  "password_user_info": {
+    "zh-CN": "密码不能包含账号的昵称、用户名或联系方式",
+    "en": "Password contains account information"
+  },
+  "personal_password_recovery_required": {
+    "zh-CN": "请在个人登录页找回密码",
+    "en": "Recover your password on the personal sign-in page"
+  },
+  "personal_token_limit": {
+    "zh-CN": "最多保留 20 个有效个人访问令牌",
+    "en": "You can have up to 20 active personal tokens"
+  },
+  "phone_country_code_required": {
+    "zh-CN": "手机号需要国际区号",
+    "en": "International phone country code required"
+  },
+  "phone_invalid": {
+    "zh-CN": "手机号无效",
+    "en": "Invalid phone number"
+  },
+  "platform_app_id_mismatch": {
+    "zh-CN": "平台返回了不匹配的 AppID",
+    "en": "The platform returned a different AppID"
+  },
+  "platform_app_id_registered": {
+    "zh-CN": "该平台的 AppID 已登记，请使用原有连接",
+    "en": "This AppID is already registered on this platform. Use the existing connection"
+  },
+  "platform_application_in_use": {
+    "zh-CN": "该平台应用已有授权连接，请创建新的连接器",
+    "en": "Platform application is in use; create a new connector"
+  },
+  "platform_application_unavailable": {
+    "zh-CN": "应用不存在或已停用",
+    "en": "Application does not exist or is disabled"
+  },
+  "platform_authorisation_changed": {
+    "zh-CN": "授权或 AppID 已变化，请刷新后重新核对",
+    "en": "Authorisation or AppID changed. Refresh and review again"
+  },
+  "platform_authorisation_connected": {
+    "zh-CN": "先断开当前授权，再重新授权",
+    "en": "Disconnect the current authorisation before authorising again"
+  },
+  "platform_authorisation_credentials_unavailable": {
+    "zh-CN": "授权凭据不可用，请重新授权",
+    "en": "Authorisation credentials are unavailable. Authorise again"
+  },
+  "platform_authorisation_state_changed": {
+    "zh-CN": "授权状态已变化，请刷新",
+    "en": "Authorisation status changed. Refresh"
+  },
+  "platform_authorisation_unavailable": {
+    "zh-CN": "平台授权暂不可用，请重新生成链接",
+    "en": "Platform authorisation is unavailable. Generate a new link"
+  },
+  "platform_authorisation_unverified": {
+    "zh-CN": "平台授权已失效或暂不可验证，请重新授权或稍后重试",
+    "en": "Platform authorisation expired or cannot be verified. Authorise again or retry later"
+  },
+  "platform_configuration_changed": {
+    "zh-CN": "配置已更新，请刷新后重试",
+    "en": "The configuration has changed; reload and retry"
+  },
+  "platform_connection_input_invalid": {
+    "zh-CN": "请填写平台、应用、预期 AppID 和名称",
+    "en": "Provide the platform, application, expected AppID and name"
+  },
+  "platform_connection_limit": {
+    "zh-CN": "最多登记 100 个小程序连接",
+    "en": "At most 100 mini-program connections are allowed"
+  },
+  "platform_connection_retained": {
+    "zh-CN": "曾经取得授权的连接请使用断开操作，以保留 AppID 和用户身份归属",
+    "en": "Disconnect previously authorised connections to preserve AppID and user identity ownership"
+  },
+  "platform_connection_unavailable": {
+    "zh-CN": "平台配置不可用或 AppID 已变更，连接不能继续使用",
+    "en": "Platform configuration is unavailable or AppID changed. This connection cannot be used"
+  },
+  "platform_credentials_invalid": {
+    "zh-CN": "请检查平台凭据和 AppID",
+    "en": "Check the platform credentials and AppID"
+  },
+  "platform_identity_immutable": {
+    "zh-CN": "请保持原有平台和 AppID",
+    "en": "Keep the existing platform and AppID"
+  },
+  "platform_identity_linked": {
+    "zh-CN": "此平台身份已关联其他账号",
+    "en": "This platform identity is already linked to another account"
+  },
+  "platform_input": {
+    "en": "Invalid platform request",
+    "zh-CN": "平台请求无效"
+  },
+  "platform_not_configured": {
+    "zh-CN": "请先由部署者配置本实例的第三方平台凭据",
+    "en": "Ask the operator to configure third-party platform credentials first"
+  },
+  "platform_rejected": {
+    "en": "Platform rejected the request",
+    "zh-CN": "平台拒绝了请求"
+  },
+  "platform_signature": {
+    "en": "Invalid platform signature",
+    "zh-CN": "平台签名无效"
+  },
+  "platform_unavailable": {
+    "en": "Platform temporarily unavailable",
+    "zh-CN": "平台暂不可用"
+  },
+  "policy_cache_unavailable": {
+    "zh-CN": "身份验证暂不可用，请稍后重试",
+    "en": "Authentication cache unavailable"
+  },
+  "policy_unavailable": {
+    "zh-CN": "身份策略暂不可用，请稍后重试",
+    "en": "Identity policy unavailable"
+  },
+  "profile_address": {
+    "zh-CN": "address 必须是 JSON 对象",
+    "en": "Address must be a json object"
+  },
+  "profile_address_field": {
+    "zh-CN": "地址字段无效",
+    "en": "Invalid address field"
+  },
+  "profile_birthdate": {
+    "zh-CN": "生日使用 YYYY-MM-DD 格式",
+    "en": "Invalid profile birthdate"
+  },
+  "profile_field": {
+    "zh-CN": "标准资料包含不支持的字段",
+    "en": "Unsupported profile field"
+  },
+  "profile_locale": {
+    "zh-CN": "语言标签无效，请使用 zh-CN 等 BCP 47 标签",
+    "en": "Invalid profile language tag"
+  },
+  "profile_object": {
+    "zh-CN": "标准资料必须是 8 KiB 以内的 JSON 对象",
+    "en": "Profile must be a json object within 8 kib"
+  },
+  "profile_text": {
+    "zh-CN": "资料字段必须是 1024 字节以内的文本",
+    "en": "Profile text exceeds 1024 bytes or has an invalid type"
+  },
+  "profile_timezone": {
+    "zh-CN": "时区无效",
+    "en": "Invalid profile time zone"
+  },
+  "profile_url": {
+    "zh-CN": "个人主页和网站必须使用 HTTPS",
+    "en": "Profile website requires https"
+  },
+  "public_application_required": {
+    "zh-CN": "请选择公开应用",
+    "en": "Select a public application"
+  },
+  "reauthentication_locked": {
+    "zh-CN": "密码重新认证因连续失败已暂时锁定，请稍后再试。",
+    "en": "Password reauthentication is temporarily locked after repeated failures. Try again later."
+  },
+  "recent_authentication_required": {
+    "zh-CN": "请先重新验证身份",
+    "en": "Recent authentication required"
+  },
+  "recent_mfa_required": {
+    "zh-CN": "请完成近期身份验证和所需的二步验证",
+    "en": "Recent authentication and required MFA must be completed"
+  },
+  "record_not_found": {
+    "en": "Record not found",
+    "zh-CN": "记录不存在"
+  },
+  "recovery_method_required": {
+    "zh-CN": "解绑前请保留可用密码、通行密钥或已验证的恢复联系方式",
+    "en": "Keep a usable password, passkey or verified recovery contact before unlinking"
+  },
+  "registration_profile_invalid": {
+    "zh-CN": "密码须为 12–128 个字符，昵称最多 80 个字符",
+    "en": "Use a password of 12–128 characters and a name up to 80 characters"
+  },
+  "registration_unavailable": {
+    "zh-CN": "当前无法注册",
+    "en": "Registration is unavailable"
+  },
+  "request_invalid": {
+    "zh-CN": "请求无效",
+    "en": "Invalid request"
+  },
+  "request_rate_limited": {
+    "zh-CN": "请求过于频繁，请稍后重试",
+    "en": "Too many requests"
+  },
+  "request_too_large": {
+    "zh-CN": "请求内容过大",
+    "en": "Request body is too large"
+  },
+  "resource_conflict": {
+    "zh-CN": "请求与当前状态冲突",
+    "en": "Request conflicts with current state"
+  },
+  "resource_not_found": {
+    "zh-CN": "未找到请求的内容",
+    "en": "Not found"
+  },
+  "search_text_too_long": {
+    "zh-CN": "搜索内容过长",
+    "en": "Search text is too long"
+  },
+  "second_factor_locked": {
+    "zh-CN": "第二因素验证因连续失败已暂时锁定，请稍后再试。",
+    "en": "Second-factor verification is temporarily locked after repeated failures. Try again later."
+  },
+  "second_factor_required": {
+    "zh-CN": "请完成二步验证",
+    "en": "Second-factor verification required"
+  },
+  "security_email_connector_required": {
+    "zh-CN": "启用安全通知前请先配置 SMTP",
+    "en": "Configure SMTP before enabling security notifications"
+  },
+  "security_sms_connector_required": {
+    "zh-CN": "启用安全短信前请先配置短信连接器",
+    "en": "Configure an SMS connector before enabling security SMS notices"
+  },
+  "service_unavailable": {
+    "zh-CN": "服务暂不可用",
+    "en": "Service unavailable"
+  },
+  "session_unavailable": {
+    "zh-CN": "会话存储暂时不可用",
+    "en": "Session storage unavailable"
+  },
+  "application_changed": {
+    "zh-CN": "应用配置已发生变化，请核对最新配置后保存",
+    "en": "Application settings have changed. Review the latest settings before saving"
+  },
+  "settings_changed": {
+    "zh-CN": "设置已被其他操作修改。当前草稿仍保留，请核对最新设置后重新编辑并保存",
+    "en": "Settings have changed. Your draft is retained; review the latest settings before editing and saving again"
+  },
+  "signing_key_reload_failed": {
+    "zh-CN": "签名密钥重载失败，请检查配置和 PEM 文件；旧密钥仍保留",
+    "en": "Signing key reload failed. Check configuration and PEM files. Existing keys are retained"
+  },
+  "sms_template_invalid": {
+    "zh-CN": "短信模板配置无效，请检查用途、语言、模板标识、签名和参数映射",
+    "en": "Invalid SMS template settings; check purpose, language, template ID, signature and parameter mappings"
+  },
+  "storage_location_in_use": {
+    "zh-CN": "该存储位置仍有图片，请创建新的连接器以更换存储位置",
+    "en": "Storage location is in use; create a new connector"
+  },
+  "template_variable_invalid": {
+    "zh-CN": "模板包含不支持的变量",
+    "en": "Template contains unsupported variables"
+  },
+  "temporary_access_account_disabled": {
+    "zh-CN": "请先启用该用户",
+    "en": "Enable this user first"
+  },
+  "temporary_access_duration_invalid": {
+    "zh-CN": "有效期须为 1 至 1440 分钟",
+    "en": "Validity must be between 1 and 1440 minutes"
+  },
+  "temporary_password_length_invalid": {
+    "zh-CN": "临时密码须为 12 至 128 字节",
+    "en": "Temporary password must contain 12 to 128 bytes"
+  },
+  "timestamp_invalid": {
+    "zh-CN": "时间使用 RFC3339 格式",
+    "en": "Use RFC3339 date and time format"
+  },
+  "totp_already_enabled": {
+    "zh-CN": "TOTP 已开启",
+    "en": "TOTP is already enabled"
+  },
+  "totp_code_invalid": {
+    "zh-CN": "验证码不正确，请输入身份验证器当前显示的验证码",
+    "en": "Enter the code currently shown in your authenticator"
+  },
+  "totp_enrolment_expired": {
+    "zh-CN": "绑定已失效，请重新生成二维码并扫描",
+    "en": "This setup has expired. Generate and scan a new QR code."
+  },
+  "totp_not_enabled": {
+    "zh-CN": "该用户尚未启用 TOTP",
+    "en": "This user has not enabled TOTP"
+  },
+  "uid_invalid": {
+    "en": "Invalid uid",
+    "zh-CN": "用户标识无效"
+  },
+  "user_deletion_confirmation": {
+    "zh-CN": "请输入用户 UID 确认删除",
+    "en": "Enter the user's UID to confirm deletion"
+  },
+  "user_filter_invalid": {
+    "zh-CN": "用户筛选条件无效",
+    "en": "Invalid user filter"
+  },
+  "user_not_found": {
+    "zh-CN": "用户不存在",
+    "en": "User not found"
+  },
+  "user_profile_changed": {
+    "zh-CN": "用户资料已被其他操作修改，请刷新后重试",
+    "en": "User profile changed elsewhere. Refresh and try again"
+  },
+  "username_authentication_required": {
+    "zh-CN": "修改登录用户名需要近期身份验证",
+    "en": "Changing the sign-in username requires recent authentication"
+  },
+  "username_invalid": {
+    "zh-CN": "用户名格式无效",
+    "en": "Invalid username format"
+  },
+  "username_taken": {
+    "zh-CN": "用户名已被使用",
+    "en": "Username is already in use"
+  },
+  "verification_delivery_limited": {
+    "zh-CN": "验证码暂时无法发送，请稍后重试",
+    "en": "Verification code could not be sent; try again later"
+  },
+  "verification_delivery_unavailable": {
+    "zh-CN": "无法发送验证码，请稍后重试",
+    "en": "Unable to send code; please try later"
+  },
+  "verification_expired": {
+    "zh-CN": "验证失败或已过期",
+    "en": "Verification failed or expired"
+  },
+  "verification_purpose_invalid": {
+    "zh-CN": "验证码用途无效",
+    "en": "Invalid code purpose"
+  },
+  "verified_account_disabled": {
+    "zh-CN": "此账号已停用，请联系管理员。",
+    "en": "This account is disabled. Contact your administrator."
+  },
+  "verified_account_missing": {
+    "zh-CN": "此联系方式尚未注册，请先创建账号。",
+    "en": "This contact has no account. Create an account to continue."
+  },
+  "verified_email_account_required": {
+    "zh-CN": "需要正常账号及已验证邮箱",
+    "en": "An active account with a verified email is required"
+  },
+  "we_chat_credentials_invalid": {
+    "zh-CN": "微信第三方平台凭据无效",
+    "en": "Invalid WeChat platform credentials"
+  },
+  "webhook_event_unsupported": {
+    "zh-CN": "订阅的事件名不受支持，请使用 * 或事件目录中的名称",
+    "en": "Unsupported webhook event subscription; use * or a name from the event catalogue"
+  },
+  "webhook_not_enabled": {
+    "zh-CN": "请先启用 Webhook",
+    "en": "Enable the webhook first"
+  }
+}
