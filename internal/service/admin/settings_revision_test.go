@@ -4,19 +4,23 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"git.ghink.net/ghink/cerunite-core/internal/service/auth"
+	"git.ghink.net/ghink/cerunite-core/internal/service/connector"
 	browsertransport "git.ghink.net/ghink/cerunite-core/internal/transport/browser"
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
 	"git.ghink.net/ghink/cerunite-core/internal/model"
+	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 
 	"git.ghink.net/ghink/cerunite-core/internal/testutil"
@@ -280,5 +284,97 @@ func TestSettingsClearsExplicitCollections(t *testing.T) {
 	if current.err != nil || current.status != 200 || len(current.view.AllowedEmailDomains) != 0 || len(current.view.BlockedEmailDomains) != 0 ||
 		len(current.view.BlockWords) != 0 || len(current.view.BrandNameI18n) != 0 {
 		t.Fatal("empty collections did not replace persisted settings", current)
+	}
+}
+
+// TestSignInPreferenceAndSenderPriority 验证登录偏好和邮件、短信排序的持久化、路由及修订号
+func TestSignInPreferenceAndSenderPriority(t *testing.T) {
+	app, engine := settingsFixture(t)
+	first, second, sms := security.UID(), security.UID(), security.UID()
+	// 先创建两个邮件连接器和一个短信连接器，不分配任何用途
+	const insert = `INSERT INTO connectors(id,kind,capability,name,configuration,sealed_secrets,enabled)
+ VALUES(?,?,?,'Sender','{}','',true)`
+	for _, entry := range [][3]string{{first, "smtp", "email"}, {second, "smtp", "email"}, {sms, "sms", "sms"}} {
+		if _, err := engine.Exec(insert, entry[0], entry[1], entry[2]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	id, err := connector.DeliveryIDWithEngine(t.Context(), engine, "email", "login", "")
+	if err != nil || id != first {
+		t.Fatal("adding another sender changed the automatic login route", id, err)
+	}
+
+	for _, body := range []string{
+		`{"expected_revision":0,"login_preference":"both"}`,
+		fmt.Sprintf(`{"expected_revision":0,"message_priority":{"email":[%q,%q]}}`, first, first),
+		fmt.Sprintf(`{"expected_revision":0,"message_priority":{"sms":[%q]}}`, first),
+	} {
+		result := requestSettings(app, "PATCH", body)
+		if result.err != nil || result.status < 400 || result.status >= 500 {
+			t.Fatal("invalid preference or priority accepted", result)
+		}
+	}
+
+	initial := requestSettings(app, "GET", "")
+	if initial.view.LoginPreference != "password" {
+		t.Fatal("unexpected initial sign-in method", initial)
+	}
+
+	body := fmt.Sprintf(`{"expected_revision":0,"login_preference":"code","security_notifications":true,
+  "message_priority":{"email":[%q,%q],"sms":[%q]}}`, second, first, sms)
+	saved := requestSettings(app, "PATCH", body)
+	if saved.err != nil || saved.status != 200 {
+		t.Fatal("priority update failed", saved)
+	}
+	read := requestSettings(app, "GET", "")
+	if read.view.LoginPreference != "code" || read.view.Revision != 1 ||
+		!slices.Equal(read.view.MessagePriority.Email, []string{second, first}) {
+		t.Fatal("preference or priority was not persisted", read)
+	}
+
+	verify := func(channel, want string) {
+		t.Helper()
+		for _, purpose := range []string{"login", "reset", "security"} {
+			id, err := connector.DeliveryIDWithEngine(t.Context(), engine, channel, purpose, "")
+			if id != want || err != nil {
+				t.Fatal("sender did not follow channel priority", channel, purpose, id, err)
+			}
+		}
+	}
+
+	verify("email", second)
+	verify("sms", sms)
+	if _, err := engine.Table("connectors").Where("id=?", second).Update(map[string]any{"enabled": false}); err != nil {
+		t.Fatal(err)
+	}
+	verify("email", first)
+	verify("sms", sms)
+	assertRankedSenderProtection(t, engine, first, second)
+
+	// 只调整邮件顺序时应保留短信列表和登录偏好
+	reordered := requestSettings(app, "PATCH", fmt.Sprintf(`{"expected_revision":1,"message_priority":{"email":[%q,%q]}}`, first, second))
+	if reordered.err != nil || reordered.status != 200 || reordered.view.LoginPreference != "code" ||
+		!slices.Equal(reordered.view.MessagePriority.SMS, []string{sms}) || !slices.Equal(reordered.view.MessagePriority.Email, []string{first, second}) {
+		t.Fatal("channel update changed unrelated settings", reordered)
+	}
+}
+
+// assertRankedSenderProtection 验证停用最后一个安全通知发送方和删除列表成员均会被阻止
+func assertRankedSenderProtection(t *testing.T, engine *xorm.Engine, active, disabled string) {
+	t.Helper()
+	for _, tc := range []struct {
+		id       string
+		deleting bool
+		want     error
+	}{
+		{active, false, apperrors.ErrSecurityEmailConnectorRequired},
+		{disabled, true, apperrors.ErrMessageConnectorReferenced},
+	} {
+		err := database.Transact(t.Context(), engine, func(tx *xorm.Session) error {
+			return checkPriorityRemoval(tx, connector.Record{ID: tc.id, Capability: "email"}, tc.deleting)
+		})
+		if !errors.Is(err, tc.want) {
+			t.Fatal("protected sender mutation was not rejected", err)
+		}
 	}
 }

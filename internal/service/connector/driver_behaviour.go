@@ -15,8 +15,8 @@ type driverBehaviour struct {
 var driverBehaviours = map[string]driverBehaviour{
 	"geetest": {validate: validateGeeTest},
 	"smtp":    {validate: valuesOnly(validateSMTP)},
-	"sms":     {validate: validateSignedEndpoint, sms: gatewaySMS},
-	"webhook": {validate: validateSignedEndpoint},
+	"sms":     {validate: validateWebhookEndpoint, sms: gatewaySMS},
+	"webhook": {validate: validateWebhookEndpoint},
 	"wechat":  {validate: validateWeChat},
 	"alipay":  {validate: valuesOnly(validateAlipay)},
 	"s3":      {validate: valuesOnly(func(values map[string]any) error { return validateStorage("s3", values) })},
@@ -67,7 +67,7 @@ func valuesOnly(validate func(map[string]any) error) providerValidation {
 // gatewaySMS 提供 HTTP 短信网关所使用的目标和签名
 func gatewaySMS(record Record, secrets map[string]string) SMSConfig {
 	return SMSConfig{ID: record.ID, Kind: record.Kind, Endpoint: String(record.Configuration, "endpoint"),
-		Token: secrets["token"], SigningSecret: secrets["signing_secret"], Credentials: map[string]string{}}
+		AuthenticationHeader: secrets["authentication_header"], SigningSecret: secrets["signing_secret"]}
 }
 
 // smsProjection 声明云驱动程序存储的值如何到达其提供方 SDK

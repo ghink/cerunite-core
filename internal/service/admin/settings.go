@@ -132,6 +132,15 @@ func decodeSettings(raw []byte, p *policy.Settings) error {
 	if _, ok := fields["code_mail_templates"]; ok {
 		p.CodeMailTemplates = nil
 	}
+
+	// 排序只替换补丁中提供的渠道，拒绝无法表达顺序的空值
+	if raw, ok := fields["message_priority"]; ok && string(raw) == "null" {
+		return apperrors.WithField(apperrors.ErrFieldType, "message_priority")
+	}
+	if _, ok := fields["login_preference"]; ok {
+		p.LoginPreference = ""
+	}
+
 	if _, ok := fields["message_routes"]; ok {
 		p.MessageRoutes = model.MessageRoutes{}
 	}
@@ -222,7 +231,7 @@ func prepareSettingsPatch(tx *xorm.Session, patch []byte, expected int64) (setti
 		}
 	}
 
-	if err := validateDeliverySettings(&p.Settings); err != nil {
+	if err := validateDeliverySettings(tx, &p.Settings); err != nil {
 		return p, nil, err
 	}
 	if err := validateMessageRoutes(tx, p.MessageRoutes, "message_routes"); err != nil {

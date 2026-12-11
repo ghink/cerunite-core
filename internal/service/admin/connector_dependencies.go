@@ -3,7 +3,11 @@ package admin
 import (
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
+	"git.ghink.net/ghink/cerunite-core/internal/repository"
 	"git.ghink.net/ghink/cerunite-core/internal/service/connector"
+	"git.ghink.net/ghink/cerunite-core/internal/service/policy"
+	"go.gh.ink/toolbox/data"
+	"slices"
 	"xorm.io/xorm"
 )
 
@@ -77,4 +81,47 @@ func requireUnusedBreachConnector(tx *xorm.Session, record connector.Record) err
 func lockConnectorPolicy(tx *xorm.Session) error {
 	err := database.LockSharedIdentityPolicy(tx)
 	return apperrors.WithContext(apperrors.WithCause(apperrors.ErrServiceUnavailable, err), "connector.policy_lock")
+}
+
+// checkPriorityRemoval 允许跳过停用的发送方，并保护已启用的通知和找回密码功能
+func checkPriorityRemoval(tx *xorm.Session, record connector.Record, deleting bool) error {
+	if record.Capability != "email" && record.Capability != "sms" {
+		return nil
+	}
+	routes, err := repository.ReadMessageRoutes(tx, "")
+	if err != nil {
+		return err
+	}
+	if !slices.Contains(routes.Priority.Channel(record.Capability), record.ID) {
+		return nil
+	}
+	if deleting {
+		field := data.StrConcat("message_priority.", record.Capability)
+		cause := apperrors.WithConnectorDependency(apperrors.ErrMessageConnectorReferenced, "instance", "identity", field)
+		return apperrors.WithResourceID(cause, record.ID)
+	}
+
+	settings, _, err := policy.ReadRevision(tx)
+	if err != nil {
+		return err
+	}
+	if !settings.SecurityNotifications && !settings.SecurityNotificationsSMS && settings.PasswordMaxAgeDays == 0 {
+		return nil
+	}
+
+	// 仅串行处理受保护的候选发送方。获得锁后重读快照，以看到上一笔停用事务的结果
+	if err := database.LockResource(tx, "message-priority:required-delivery"); err != nil {
+		return err
+	}
+	routes, err = repository.ReadMessageRoutes(tx, "")
+	if err != nil {
+		return err
+	}
+	matches := func(id string) bool { return id == record.ID }
+	if record.Capability == "email" {
+		routes.Senders.Email = slices.DeleteFunc(routes.Senders.Email, matches)
+	} else {
+		routes.Senders.SMS = slices.DeleteFunc(routes.Senders.SMS, matches)
+	}
+	return validateDeliveryPrerequisites(&settings, routes)
 }

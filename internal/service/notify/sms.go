@@ -179,7 +179,7 @@ func smsConnector(ctx context.Context, message SMS) (connector.SMSConfig, error)
 
 // sendWebhookSMS 通过选定的 Webhook 连接器签名并传递一个有界消息
 func sendWebhookSMS(ctx context.Context, cfg connector.SMSConfig, message SMS) (int, error) {
-	if cfg.Endpoint == "" || cfg.SigningSecret == "" {
+	if cfg.Endpoint == "" {
 		return 0, apperrors.ErrSMSNotRetryable
 	}
 
@@ -199,22 +199,16 @@ func sendWebhookSMS(ctx context.Context, cfg connector.SMSConfig, message SMS) (
 		return 0, apperrors.ErrSMSEndpointInvalid
 	}
 
+	// 事件标识始终随请求发出，认证和签名分别按连接器配置启用
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "Cerunite-SMS/1")
-
-	if cfg.Token != "" {
-		req.Header.Set("Authorization", data.StrConcat("Bearer ", cfg.Token))
-	}
-
-	// 在投递之前签署时间戳和精确的请求载荷
-	timestamp := data.I64toa(time.Now().Unix())
-	mac := hmac.New(sha256.New, []byte(cfg.SigningSecret))
-	mac.Write([]byte(timestamp))
-	mac.Write([]byte{'.'})
-	mac.Write(body)
-	req.Header.Set("X-Cerunite-Timestamp", timestamp)
 	req.Header.Set("X-Cerunite-Event-ID", message.ID)
-	req.Header.Set("X-Cerunite-Signature", data.StrConcat("sha256=", hex.EncodeToString(mac.Sum(nil))))
+	if cfg.AuthenticationHeader != "" {
+		req.Header.Set("Authorization", cfg.AuthenticationHeader)
+	}
+	if cfg.SigningSecret != "" {
+		signWebhookSMS(req, body, cfg.SigningSecret)
+	}
 	resp, err := deliveryhttp.Client().Do(req)
 
 	if err != nil {
@@ -229,4 +223,15 @@ func sendWebhookSMS(ctx context.Context, cfg connector.SMSConfig, message SMS) (
 	}
 
 	return resp.StatusCode, nil
+}
+
+// signWebhookSMS 为已启用签名的短信请求添加时间戳和原始正文的校验值
+func signWebhookSMS(req *http.Request, body []byte, secret string) {
+	timestamp := data.I64toa(time.Now().Unix())
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(timestamp))
+	mac.Write([]byte{'.'})
+	mac.Write(body)
+	req.Header.Set("X-Cerunite-Timestamp", timestamp)
+	req.Header.Set("X-Cerunite-Signature", data.StrConcat("sha256=", hex.EncodeToString(mac.Sum(nil))))
 }

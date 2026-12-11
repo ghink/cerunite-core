@@ -192,7 +192,7 @@ security:
 
 	// 配置两种通知语言的批准提供方模板
 	sender := testutil.Connector(t, "sms", map[string]any{"endpoint": fixture.endpoint}, map[string]string{
-		"token": "sms-test-bearer", "signing_secret": "sms-test-signing-secret",
+		"authentication_header": "Bearer sms-test-bearer", "signing_secret": "sms-test-signing-secret",
 	})
 	fixture.settings = policy.Defaults()
 	fixture.settings.MessageRoutes.SMS["default"] = sender.ID
@@ -490,7 +490,7 @@ func (fixture *securitySMSFixture) verifyPinnedConnector(t *testing.T, message n
 		t.Fatal(err)
 	}
 	replacement := testutil.Connector(t, "sms", map[string]any{"endpoint": fixture.endpoint}, map[string]string{
-		"token": "sms-test-bearer", "signing_secret": "sms-test-signing-secret",
+		"authentication_header": "Bearer sms-test-bearer", "signing_secret": "sms-test-signing-secret",
 	})
 	if err := Drain(fixture.ctx); err != nil {
 		t.Fatal(err)

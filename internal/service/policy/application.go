@@ -6,6 +6,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
 	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
+	"git.ghink.net/ghink/cerunite-core/internal/repository"
 	"xorm.io/xorm"
 )
 
@@ -31,8 +32,13 @@ func ForApplicationIn(ctx context.Context, tx *xorm.Session, clientID string) (S
 
 // applyApplicationSettings 解决已验证的应用程序和数据库投递路径
 func applyApplicationSettings(tx *xorm.Session, p Settings, clientID string) (Settings, error) {
+	routes, err := repository.ReadMessageRoutes(tx, clientID)
+	if err != nil {
+		return p, err
+	}
+	p.MessageRoutes = routes.Resolved()
+
 	if clientID == "" {
-		p.MessageRoutes = p.MessageRoutes.ForApplication(model.MessageRoutes{})
 		return p, nil
 	}
 
@@ -45,10 +51,8 @@ func applyApplicationSettings(tx *xorm.Session, p Settings, clientID string) (Se
 		return p, apperrors.ErrApplicationUnavailable
 	}
 	if client.Dynamic {
-		p.MessageRoutes = p.MessageRoutes.ForApplication(model.MessageRoutes{})
 		return p, nil
 	}
-	p.MessageRoutes = p.MessageRoutes.ForApplication(client.Messaging.Routes)
 
 	// 应用声明了独立品牌时覆盖实例展示信息，各项设置分别判断
 	if client.Branding.DisplayName != "" {

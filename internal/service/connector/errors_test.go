@@ -49,8 +49,8 @@ func TestCredentialFailuresPreserveTheirCauses(t *testing.T) {
 // TestUnreadableCredentialsDoNotHideTheConnector 检查公共视图的降级情况，完整的重新提交可以替代它们
 func TestUnreadableCredentialsDoNotHideTheConnector(t *testing.T) {
 	initialiseSealing(t)
-	values := map[string]any{"endpoint": "https://sms.example.com/send"}
-	damaged := Record{ID: "abc123def456", Kind: "sms", Capability: "sms", Name: "Gateway", Configuration: values, SealedSecrets: "v1.invalid"}
+	values, _ := webhookSettings("auth.login")
+	damaged := Record{ID: "abc123def456", Kind: "webhook", Capability: "webhook", Name: "Gateway", Configuration: values, SealedSecrets: "v1.invalid"}
 
 	public, err := damaged.Public()
 	if err != nil || !public.CredentialsUnavailable || len(public.ConfiguredSecrets) != 0 || public.SealedSecrets != "" {
@@ -66,11 +66,11 @@ func TestUnreadableCredentialsDoNotHideTheConnector(t *testing.T) {
 	if readable || len(stored) != 0 {
 		t.Fatal("unreadable credentials were reported as usable")
 	}
-	if Validate("sms", values, stored) == nil {
+	if Validate(damaged.Kind, values, stored) == nil {
 		t.Fatal("connector without readable credentials passed validation")
 	}
 	stored["signing_secret"] = "0123456789abcdef0123456789abcdef"
-	if err = Validate("sms", values, stored); err != nil {
+	if err = Validate(damaged.Kind, values, stored); err != nil {
 		t.Fatal("complete resubmission was rejected", err)
 	}
 	if err = damaged.Seal(stored); err != nil {
@@ -125,10 +125,10 @@ func TestDestinationRulesCoverTransmittedCredentialsOnly(t *testing.T) {
 	after := map[string]any{"endpoint": "https://two.example.net/hook"}
 	signing := map[string]string{"signing_secret": "0123456789abcdef0123456789abcdef"}
 
-	// 请求仅携带 Bearer 令牌，签名密钥留在本地
-	token := map[string]string{"token": "stored-token", "signing_secret": signing["signing_secret"]}
-	if err := RequireResubmittedCredentials("sms", before, after, token, map[string]string{}); !errors.Is(err, apperrors.ErrConnectorCredentialsRequired) {
-		t.Fatal("moved SMS gateway kept the stored bearer token", err)
+	// 认证头会随请求发送给网关，签名密钥始终留在本地
+	headers := map[string]string{"authentication_header": "Basic stored-value", "signing_secret": signing["signing_secret"]}
+	if err := RequireResubmittedCredentials("sms", before, after, headers, map[string]string{}); !errors.Is(err, apperrors.ErrConnectorCredentialsRequired) {
+		t.Fatal("moved SMS gateway kept the stored authorisation header", err)
 	}
 	if err := RequireResubmittedCredentials("sms", before, after, signing, map[string]string{}); err != nil {
 		t.Fatal("signing secret alone blocked a gateway move", err)
@@ -154,5 +154,40 @@ func TestDestinationRulesCoverTransmittedCredentialsOnly(t *testing.T) {
 	expected := map[string][]string{"smtp": {"host", "port"}, "sms": {"endpoint"}, "s3": {"endpoint"}}
 	if !reflect.DeepEqual(marked, expected) {
 		t.Fatal("catalogue marks unexpected destination settings", marked)
+	}
+}
+
+// TestSMSAuthenticationSettings 验证可选的短信签名和认证请求头，并保留事件签名要求
+func TestSMSAuthenticationSettings(t *testing.T) {
+	initialiseSealing(t)
+	endpoint := map[string]any{"endpoint": "https://example.test/messages"}
+	for _, header := range []string{"", "Basic Zml4dHVyZQ==", "Bearer test-token"} {
+		if err := Validate("sms", endpoint, map[string]string{"authentication_header": header}); err != nil {
+			t.Fatal("valid SMS header rejected", err)
+		}
+	}
+	for _, credentials := range []map[string]string{{"authentication_header": "test\r\nvalue"}, {"signing_secret": "short"}} {
+		if err := Validate("sms", endpoint, credentials); err == nil {
+			t.Fatal("invalid SMS credentials accepted")
+		}
+	}
+
+	event, _ := webhookSettings("auth.login")
+	if err := Validate("webhook", event, map[string]string{}); err == nil {
+		t.Fatal("unsigned event connector accepted")
+	}
+
+	// 已保存的令牌维持原有认证方式，公开数据只返回已配置的字段名
+	record := Record{ID: "abc123def456", Kind: "sms"}
+	if err := record.Seal(map[string]string{"token": "previous"}); err != nil {
+		t.Fatal(err)
+	}
+	credentials, err := record.Secrets()
+	if err != nil || credentials["authentication_header"] != "Bearer previous" || len(credentials) != 1 {
+		t.Fatal("stored credential lost its scheme", err)
+	}
+	public, err := record.Public()
+	if err != nil || public.SealedSecrets != "" || !reflect.DeepEqual(public.ConfiguredSecrets, []string{"authentication_header"}) {
+		t.Fatal("unexpected public credential metadata", err)
 	}
 }

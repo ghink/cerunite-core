@@ -90,7 +90,9 @@ security:
 	}
 
 	// 在共享缓存之前，初始化已签名的短信连接器
-	testutil.Connector(t, "sms", map[string]any{"endpoint": webhookURL}, map[string]string{"token": "test-webhook-token", "signing_secret": "test-webhook-secret"})
+	testutil.Connector(t, "sms", map[string]any{"endpoint": webhookURL}, map[string]string{
+		"authentication_header": "Bearer test-webhook-token", "signing_secret": "test-webhook-secret",
+	})
 	if _, err := database.E.Exec(`UPDATE instance_settings SET value=value || '{"account_session_minutes":60}'::jsonb WHERE key='identity'`); err != nil {
 		t.Fatal(err)
 	}

@@ -12,6 +12,10 @@ import (
 
 // validateIdentitySettings 在发布之前验证合并后的实例策略
 func validateIdentitySettings(settings *policy.Settings) error {
+	if settings.LoginPreference != policy.LoginPassword && settings.LoginPreference != policy.LoginCode {
+		return apperrors.WithField(apperrors.ErrFieldChoice, "login_preference")
+	}
+
 	// 利用会话发放和定时清理所实施的限制
 	for _, administrator := range []bool{false, true} {
 		if _, err := settings.BrowserSessionLifetime(administrator); err != nil {

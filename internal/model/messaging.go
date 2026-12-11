@@ -29,6 +29,26 @@ type SMSTemplate struct {
 	ParameterOrder []string `json:"parameter_order"`
 }
 
+// MessagePriority 保存邮件和短信发送方的优先顺序，第一项优先
+type MessagePriority struct {
+	// Email 按优先级排列邮件连接器
+	Email []string `json:"email"`
+	// SMS 按优先级排列短信连接器
+	SMS []string `json:"sms"`
+}
+
+// Channel 返回指定渠道的发送顺序
+func (p MessagePriority) Channel(channel string) []string {
+	switch channel {
+	case "email":
+		return p.Email
+	case "sms":
+		return p.SMS
+	default:
+		return nil
+	}
+}
+
 // MessageRoutes 为投递目的分配已启用的连接器
 type MessageRoutes struct {
 	// Email 将投递目的映射到电子邮件连接器标识符
@@ -80,16 +100,6 @@ func (routes MessageRoutes) Connector(application MessageRoutes, channel, purpos
 		return cmp.Or(instance[purpose], instance["default"])
 	}
 	return cmp.Or(app[purpose], app["default"], instance[purpose], instance["default"])
-}
-
-// ForApplication 为各项投递用途计算实例与应用合并后的路由
-func (routes MessageRoutes) ForApplication(application MessageRoutes) MessageRoutes {
-	resolved := MessageRoutes{Email: map[string]string{}, SMS: map[string]string{}}
-	for _, purpose := range []string{"default", "register", "login", "reset", "contact", "security", "invite"} {
-		resolved.Email[purpose] = routes.Connector(application, "email", purpose)
-		resolved.SMS[purpose] = routes.Connector(application, "sms", purpose)
-	}
-	return resolved
 }
 
 // DeliveryEvent 是投递给订阅方的公开事件，只携带业务标识和发生时间

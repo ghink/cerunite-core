@@ -16,7 +16,7 @@ type destinationRule struct {
 // destinationRules 列出每个驱动程序传输的凭据列表
 var destinationRules = map[string]destinationRule{
 	"smtp": {settings: []string{"host", "port"}, credentials: []string{"password"}},
-	"sms":  {settings: []string{"endpoint"}, credentials: []string{"token"}},
+	"sms":  {settings: []string{"endpoint"}, credentials: []string{"authentication_header"}},
 	"s3":   {settings: []string{"endpoint"}, credentials: []string{"access_key", "session_token"}},
 }
 

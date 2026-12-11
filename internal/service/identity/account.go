@@ -167,8 +167,8 @@ func signsInWithoutPasskey(tx *xorm.Session, u *model.User) (bool, error) {
 		_, err = tx.SQL(`SELECT EXISTS(SELECT 1 FROM connectors WHERE enabled
 			AND ((? AND capability='email' AND id=?) OR (?
 			AND capability='sms' AND id=?)))`,
-			u.Email != nil, routes.Instance.Connector(routes.Application, "email", "login"),
-			u.Phone != nil, routes.Instance.Connector(routes.Application, "sms", "login")).Get(&usable)
+			u.Email != nil, routes.Connector("email", "login"),
+			u.Phone != nil, routes.Connector("sms", "login")).Get(&usable)
 
 		if err != nil {
 			return false, err

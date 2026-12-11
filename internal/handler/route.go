@@ -344,6 +344,7 @@ func publicConfiguration(c fiber.Ctx) error {
 			"message_delivery":      capabilities.MessageDelivery,
 			"avatar_upload_enabled": capabilities.AvatarUploadEnabled,
 			"registration":          p.Registration,
+			"login_preference":      p.LoginPreference,
 			"email_enabled":         capabilities.MessageDelivery["email"]["login"],
 			"sms_enabled":           capabilities.MessageDelivery["sms"]["login"],
 			"account_url":           cfg.URLs.Account,

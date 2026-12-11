@@ -94,7 +94,7 @@ func queueConnector(tx *xorm.Session, channel, purpose, id string) (string, erro
 		if err != nil {
 			return "", err
 		}
-		id = routes.Instance.Connector(routes.Application, channel, purpose)
+		id = routes.Connector(channel, purpose)
 	}
 
 	var selected connector.Record

@@ -11,6 +11,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"go.gh.ink/json"
 	"go.gh.ink/regexp"
+	"golang.org/x/net/http/httpguts"
 )
 
 // validateGeeTest 验证提供方配置的质询标识符和密钥长度
@@ -22,9 +23,13 @@ func validateGeeTest(values map[string]any, secrets map[string]string) error {
 	return nil
 }
 
-// validateSignedEndpoint 验证输出目的地和签名密钥
-func validateSignedEndpoint(values map[string]any, secrets map[string]string) error {
-	if !ValidURL(String(values, "endpoint")) || len(secrets["signing_secret"]) < 16 || len(secrets["signing_secret"]) > 4096 {
+// validateWebhookEndpoint 核对投递地址和已填写的凭据，必填项由各驱动的字段定义校验
+func validateWebhookEndpoint(values map[string]any, secrets map[string]string) error {
+	key, header := secrets["signing_secret"], secrets["authentication_header"]
+	if !ValidURL(String(values, "endpoint")) || key != "" && (len(key) < 16 || len(key) > 4096) {
+		return apperrors.ErrConnectorInvalid
+	}
+	if header != "" && (!httpguts.ValidHeaderFieldValue(header) || strings.TrimSpace(header) != header) {
 		return apperrors.ErrConnectorInvalid
 	}
 	return nil

@@ -29,6 +29,8 @@ func WithRequestSnapshot(ctx context.Context) context.Context {
 
 // cloneSettings 保持调用者的可修改策略集合与请求快照相互独立
 func cloneSettings(settings Settings) Settings {
+	settings.MessagePriority.Email = slices.Clone(settings.MessagePriority.Email)
+	settings.MessagePriority.SMS = slices.Clone(settings.MessagePriority.SMS)
 	settings.MessageRoutes.Email = maps.Clone(settings.MessageRoutes.Email)
 	settings.MessageRoutes.SMS = maps.Clone(settings.MessageRoutes.SMS)
 	settings.BlockWords = slices.Clone(settings.BlockWords)

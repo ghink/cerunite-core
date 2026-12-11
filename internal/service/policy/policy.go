@@ -27,8 +27,17 @@ import (
 	"xorm.io/xorm"
 )
 
+const (
+	// LoginPassword 表示登录页优先显示密码表单
+	LoginPassword = "password"
+	// LoginCode 表示登录页优先显示验证码表单
+	LoginCode = "code"
+)
+
 // Settings 包含实例身份和密码设置
 type Settings struct {
+	// MessagePriority 为没有显式路由的消息选择发送方
+	MessagePriority model.MessagePriority `json:"message_priority"`
 	// MessageRoutes 根据身份验证目的分配消息发送方
 	MessageRoutes model.MessageRoutes `json:"message_routes"`
 	// ClientIDMetadataEnabled 允许由 HTTPS 元数据文档标识的应用程序
@@ -73,6 +82,8 @@ type Settings struct {
 	AllowedEmailDomains []string `json:"allowed_email_domains"`
 	// BlockedEmailDomains 拒绝列出的账号电子邮件域名
 	BlockedEmailDomains []string `json:"blocked_email_domains"`
+	// LoginPreference 决定有验证码渠道时登录页首先展示的方式
+	LoginPreference string `json:"login_preference"`
 	// Registration 允许新消费者账号注册
 	Registration bool `json:"registration"`
 	// AccountSessionMinutes 设置新生成的账号浏览器会话的生命周期
@@ -100,8 +111,9 @@ type Settings struct {
 // Defaults 返回默认的身份设置
 func Defaults() Settings {
 	return Settings{
-		MessageRoutes: model.MessageRoutes{Email: map[string]string{}, SMS: map[string]string{}},
-		SMSTemplates:  DefaultSMSTemplates(),
+		MessageRoutes:   model.MessageRoutes{Email: map[string]string{}, SMS: map[string]string{}},
+		MessagePriority: model.MessagePriority{Email: []string{}, SMS: []string{}},
+		SMSTemplates:    DefaultSMSTemplates(),
 		CodeMailTemplates: map[string]model.MailTemplate{
 			"zh-CN": {
 				Subject: "{{brand}} 验证码",
@@ -123,6 +135,7 @@ func Defaults() Settings {
 		LockoutMinutes:        15,
 		AllowedEmailDomains:   []string{},
 		BlockedEmailDomains:   []string{},
+		LoginPreference:       LoginPassword,
 		Registration:          true,
 		AccountSessionMinutes: 30 * 24 * 60,
 		AdminSessionMinutes:   2 * 60,

@@ -16,8 +16,8 @@ func deliveryDrivers() []Driver {
 
 		{"sms", "sms", "SMS webhook", []Field{
 			f("endpoint", "HTTPS endpoint", "text", true),
-			f("token", "Bearer token", "secret", false),
-			f("signing_secret", "HMAC signing secret", "secret", true),
+			f("authentication_header", "Authentication Header", "secret", false),
+			f("signing_secret", "HMAC signing secret", "secret", false),
 		}},
 
 		{"sms_aliyun", "sms", "Alibaba Cloud SMS", []Field{

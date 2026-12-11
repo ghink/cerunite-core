@@ -9,6 +9,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"git.ghink.net/ghink/cerunite-core/internal/service/auth"
 	"git.ghink.net/ghink/cerunite-core/internal/service/policy"
+	"git.ghink.net/ghink/cerunite-core/internal/testutil"
 	"github.com/gofiber/fiber/v3"
 )
 
@@ -17,11 +18,12 @@ func TestContactRecoveryDuringPasswordLock(t *testing.T) {
 	fixture := newBoundaryFixture(t)
 	codes := newCodeGateway(t)
 
-	if _, err := database.E.Exec(
-		`UPDATE instance_settings SET value=value||'{"lockout_attempts":3,"lockout_minutes":15}'::jsonb WHERE key='identity'`,
-	); err != nil {
-		t.Fatal(err)
-	}
+	// 清除测试网关的显式路由，通过渠道优先级完成真实的短信登录和密码恢复
+	testutil.ChangeIdentitySettings(t, database.E, func(p *policy.Settings) {
+		p.LockoutAttempts, p.LockoutMinutes = 3, 15
+		p.MessagePriority.SMS = []string{p.MessageRoutes.SMS["default"]}
+		p.MessageRoutes.SMS = nil
+	})
 
 	t.Run("phone only", func(t *testing.T) { testCodeRecovery(t, fixture.app, codes, "+14155552674", false) })
 	t.Run("all identifiers", func(t *testing.T) { testCodeRecovery(t, fixture.app, codes, "+14155552675", true) })

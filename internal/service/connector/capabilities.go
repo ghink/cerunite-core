@@ -2,6 +2,7 @@ package connector
 
 import (
 	"context"
+	"slices"
 
 	"git.ghink.net/ghink/cerunite-core/internal/repository"
 
@@ -40,7 +41,7 @@ func PublicCapabilities(ctx context.Context, applicationID string) (Capabilities
 	query := data.StrConcat("WITH routes AS (", repository.MessageRouteSources, `)
 		SELECT routes.*, (SELECT COALESCE(jsonb_agg(to_jsonb(c)), '[]') FROM (
 			SELECT id,capability,kind,CASE WHEN capability='captcha' THEN configuration END AS configuration
-			FROM connectors WHERE enabled AND capability IN ('email','sms','avatar','captcha')
+			FROM connectors WHERE enabled AND capability IN ('avatar','captcha')
 		) c) AS available FROM routes`)
 	var snapshot struct {
 		repository.MessageRouteBindings `xorm:"extends"`
@@ -50,11 +51,8 @@ func PublicCapabilities(ctx context.Context, applicationID string) (Capabilities
 		return result, capabilityFailure(err, "connector.capabilities.read")
 	}
 
-	senders := map[string]string{}
 	for _, record := range snapshot.Available {
 		switch record.Capability {
-		case "email", "sms":
-			senders[record.ID] = record.Capability
 		case "avatar":
 			result.AvatarUploadEnabled = true
 		case "captcha":
@@ -63,8 +61,8 @@ func PublicCapabilities(ctx context.Context, applicationID string) (Capabilities
 	}
 	for channel, purposes := range result.MessageDelivery {
 		for _, purpose := range []string{"login", "register", "reset", "contact"} {
-			id := snapshot.Instance.Connector(snapshot.Application, channel, purpose)
-			purposes[purpose] = senders[id] == channel
+			id := snapshot.Connector(channel, purpose)
+			purposes[purpose] = slices.Contains(snapshot.Senders.Channel(channel), id)
 		}
 	}
 	return result, nil

@@ -53,9 +53,9 @@ func TestPublicCapabilitiesSharesOneRead(t *testing.T) {
 	queries := 0
 	database.E = testutil.SQLEngine(t, testutil.SQLFixture{Query: func(context.Context, string, []driver.NamedValue) (driver.Rows, error) {
 		queries++
-		return testutil.SQLRows([]string{"instance", "application", "available"},
+		return testutil.SQLRows([]string{"instance", "application", "senders", "available"},
 			[]driver.Value{[]byte(`{"email":{"login":"mail"}}`), nil,
-				[]byte(`[{"id":"mail","capability":"email"},{"capability":"avatar"},
+				[]byte(`{"email":["mail"]}`), []byte(`[{"capability":"avatar"},
 					{"capability":"captcha","kind":"turnstile","configuration":{"site_key":"public"}}]`)},
 		), nil
 	}})
@@ -86,6 +86,14 @@ func TestPublicCapabilitiesRouting(t *testing.T) {
 	), first, second); err != nil {
 		t.Fatal(err)
 	}
+
+	// 只启用一个发送方时登录可直接发送，其他用途仍需配置
+	auto, err := connector.PublicCapabilities(t.Context(), "")
+	id, resolveErr := connector.DeliveryID(t.Context(), "email", "login", "")
+	if err != nil || resolveErr != nil || id != first || !auto.MessageDelivery["email"]["login"] || auto.MessageDelivery["email"]["reset"] {
+		t.Fatal("single login sender selection disagreed", err, resolveErr)
+	}
+
 	if _, err := engine.Exec(data.StrConcat(
 		"INSERT INTO instance_settings(key,value) ",
 		"VALUES('identity',jsonb_build_object('message_routes',jsonb_build_object('email',jsonb_build_object('login',?::text))))",

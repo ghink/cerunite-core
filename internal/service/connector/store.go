@@ -11,6 +11,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"go.gh.ink/json"
+	"go.gh.ink/toolbox/data"
 	"xorm.io/xorm"
 )
 
@@ -120,6 +121,13 @@ func (r Record) Secrets() (map[string]string, error) {
 		return nil, credentialFailure(apperrors.ErrConnectorCredentialBindingInvalid)
 	}
 
+	// 已保存的短信令牌原本按 Bearer 发送，编辑和投递时统一还原成完整认证头
+	if r.Kind == "sms" {
+		if token := v.Secrets["token"]; token != "" && v.Secrets["authentication_header"] == "" {
+			v.Secrets["authentication_header"] = data.StrConcat("Bearer ", token)
+		}
+		delete(v.Secrets, "token")
+	}
 	return v.Secrets, nil
 }
 
@@ -271,8 +279,8 @@ type SMSConfig struct {
 	Kind string
 	// Endpoint 定位已配置的 HTTP 短信网关
 	Endpoint string
-	// Token 验证对 HTTP SMS 网关的请求
-	Token string
+	// AuthenticationHeader 保存发送给短信网关的完整 HTTP 认证头值
+	AuthenticationHeader string
 	// SigningSecret 验证 HTTP 短信网关请求
 	SigningSecret string
 	// Credentials 提供云驱动程序的凭据和投递设置
@@ -367,7 +375,7 @@ func DeliveryIDWithEngine(ctx context.Context, engine *xorm.Engine, channel, pur
 		return "", capabilityFailure(err, "connector.delivery.read")
 	}
 
-	id := routes.Instance.Connector(routes.Application, channel, purpose)
+	id := routes.Connector(channel, purpose)
 	if id == "" {
 		return "", apperrors.ErrConnectorNotConfigured
 	}

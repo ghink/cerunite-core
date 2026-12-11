@@ -4,6 +4,9 @@ import (
 	"context"
 	"database/sql/driver"
 	"errors"
+	"git.ghink.net/ghink/cerunite-core/internal/service/connector"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
@@ -81,5 +84,28 @@ func TestMailSenderLookupSeparatesStorageFailureFromAbsence(t *testing.T) {
 	err = SendEmailFor(context.Background(), "abc123def456", "person@example.test", "Subject", "Body")
 	if !errors.Is(err, apperrors.ErrMailNotConfigured) || !errors.Is(err, apperrors.ErrConnectorNotFound) {
 		t.Fatalf("absent sender was not reported as not configured: %v", err)
+	}
+}
+
+// TestUnsignedSMSAuthentication 检查可选认证头原样发送，未配置签名时不会附带签名头
+func TestUnsignedSMSAuthentication(t *testing.T) {
+	loadMailConfig(t, true)
+	for _, header := range []string{"", "Basic Zml4dHVyZQ==", "Bearer test-token"} {
+		message := cloudMessage()
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Header.Get("Authorization") != header || r.Header.Get("X-Cerunite-Event-ID") != message.ID {
+				t.Error("unexpected SMS request headers")
+			}
+			if r.Header.Values("X-Cerunite-Signature") != nil || r.Header.Values("X-Cerunite-Timestamp") != nil ||
+				(header == "" && r.Header.Values("Authorization") != nil) {
+				t.Error("unexpected optional headers")
+			}
+			w.WriteHeader(http.StatusNoContent)
+		}))
+		status, err := sendWebhookSMS(t.Context(), connector.SMSConfig{Endpoint: server.URL, AuthenticationHeader: header}, message)
+		server.Close()
+		if err != nil || status != http.StatusNoContent {
+			t.Fatal("unsigned SMS delivery failed", status, err)
+		}
 	}
 }

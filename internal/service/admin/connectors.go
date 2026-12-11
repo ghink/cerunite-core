@@ -89,6 +89,11 @@ func saveConnectorRecord(tx *xorm.Session, id string, req *ConnectorInput, d con
 		return connector.Public{}, e
 	}
 	if !created && !req.Enabled {
+		if r.Enabled {
+			if err := checkPriorityRemoval(tx, r, false); err != nil {
+				return connector.Public{}, err
+			}
+		}
 		if err := requireUnusedConnector(tx, r); err != nil {
 			return connector.Public{}, err
 		}
@@ -193,6 +198,9 @@ func deleteConnectorRecord(tx *xorm.Session, id string, revision int64, platform
 
 	// 在消息传递、媒体或委托应用使用连接器时拒绝移除
 	if err := requireUnusedConnector(tx, r); err != nil {
+		return err
+	}
+	if err := checkPriorityRemoval(tx, r, true); err != nil {
 		return err
 	}
 	used, e := tx.Where("connector_id=?", r.ID).Exist(&mediaReference{})
