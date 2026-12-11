@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"mime"
+	"mime/multipart"
 	"mime/quotedprintable"
 	"net"
 	"net/mail"
@@ -33,7 +34,7 @@ const smtpCeiling = 15 * time.Second
 const smtpFarewell = 2 * time.Second
 
 // deliverSMTP 在调用者和传输的截止时间内执行 SMTP 交换
-func deliverSMTP(ctx context.Context, cfg connector.SMTPConfig, to, subject, body string) error {
+func deliverSMTP(ctx context.Context, cfg connector.SMTPConfig, to string, message Email) error {
 	sender, err := smtpSender(cfg, to)
 	if err != nil {
 		return err
@@ -59,7 +60,7 @@ func deliverSMTP(ctx context.Context, cfg connector.SMTPConfig, to, subject, bod
 	if err = authenticateSMTP(client, cfg, tlsConfig); err != nil {
 		return err
 	}
-	if err = writeSMTP(client, sender, to, smtpMessage(sender, to, subject, body, time.Now())); err != nil {
+	if err = writeSMTP(client, sender, to, smtpMessage(sender, to, message, time.Now())); err != nil {
 		return err
 	}
 
@@ -202,33 +203,44 @@ func (a *loginAuth) Next(_ []byte, more bool) ([]byte, error) {
 	return nil, apperrors.ErrMailAuthenticationUnsupported
 }
 
-// smtpMessage 渲染纯文本消息的头部和正文
-func smtpMessage(sender *mail.Address, to, subject, body string, sent time.Time) string {
-	headers := []string{
-		data.StrConcat("From: ", sender.String()),
-		data.StrConcat("To: ", to),
-		data.StrConcat("Subject: ", mime.QEncoding.Encode("utf-8", subject)),
-		data.StrConcat("Date: ", sent.Format(time.RFC1123Z)),
-		data.StrConcat("Message-ID: ", smtpMessageID(sender)),
-		"MIME-Version: 1.0",
-		"Content-Type: text/plain; charset=UTF-8",
-		"Content-Transfer-Encoding: quoted-printable",
-	}
-
+// smtpMessage 生成邮件头，在有 HTML 正文时附上两种 MIME 表示
+func smtpMessage(sender *mail.Address, to string, mail Email, sent time.Time) string {
 	var message strings.Builder
-	for _, header := range headers {
-		message.WriteString(header)
-		message.WriteString("\r\n")
+	headers := []string{
+		data.StrConcat("From: ", sender.String()), data.StrConcat("To: ", to),
+		data.StrConcat("Subject: ", mime.QEncoding.Encode("utf-8", mail.Subject)),
+		data.StrConcat("Date: ", sent.Format(time.RFC1123Z)), data.StrConcat("Message-ID: ", smtpMessageID(sender)),
+		"MIME-Version: 1.0",
 	}
-
-	// 空行分隔邮件头与正文，正文再按声明的传输编码写入
+	message.WriteString(strings.Join(headers, "\r\n"))
 	message.WriteString("\r\n")
 
-	encoded := quotedprintable.NewWriter(&message)
+	if mail.HTML == "" {
+		message.WriteString("Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
+		writeQuotedMail(&message, mail.Text)
+	} else {
+		// 纯文本在前，邮件客户端可选择自己支持的最后一种格式
+		parts := multipart.NewWriter(&message)
+		contentType := mime.FormatMediaType("multipart/alternative", map[string]string{"boundary": parts.Boundary()})
+		message.WriteString(data.StrConcat("Content-Type: ", contentType, "\r\n\r\n"))
+		for _, section := range []struct{ kind, body string }{{"text/plain", mail.Text}, {"text/html", mail.HTML}} {
+			header := textproto.MIMEHeader{}
+			header.Set("Content-Type", data.StrConcat(section.kind, "; charset=UTF-8"))
+			header.Set("Content-Transfer-Encoding", "quoted-printable")
+			part, _ := parts.CreatePart(header)
+			writeQuotedMail(part, section.body)
+		}
+		_ = parts.Close()
+	}
+	return message.String()
+}
+
+// writeQuotedMail 把 UTF-8 正文写入内存中的 MIME 消息
+func writeQuotedMail(dst io.Writer, body string) {
+	encoded := quotedprintable.NewWriter(dst)
 	_, _ = io.WriteString(encoded, body)
 	_ = encoded.Close()
-	message.WriteString("\r\n")
-	return message.String()
+	_, _ = io.WriteString(dst, "\r\n")
 }
 
 // smtpMessageID 在发送方域内生成一个唯一的消息标识符

@@ -26,7 +26,7 @@ func nativeQuotaFixture(t *testing.T) {
 			return testutil.SQLRows([]string{"id"}, []driver.Value{args[0].Value}), nil
 		}
 		return testutil.SQLRows([]string{"value"}), nil
-	}})
+	}, Exec: acceptCodeHistoryInsert(t)})
 }
 
 // TestNativeCodeQuotaSeparatesPrincipals 验证共享后端地址是否不共享单个代码配额

@@ -220,7 +220,7 @@ security:
 func (fixture *securitySMSFixture) verifyCodeMessages(t *testing.T) {
 	t.Helper()
 	fixture.status.Store(204)
-	if err := notify.Code(i18n.WithLocale(fixture.ctx, "en"), fixture.oldPhone, "login", "123456", "127.0.0.1", ""); err != nil {
+	if err := DeliverCode(i18n.WithLocale(fixture.ctx, "en"), fixture.oldPhone, "login", "123456", "127.0.0.1", ""); err != nil {
 		t.Fatal(err)
 	}
 	codeMessage := fixture.receive(t)
@@ -228,7 +228,7 @@ func (fixture *securitySMSFixture) verifyCodeMessages(t *testing.T) {
 		codeMessage.TemplateID != "SMS_LOGIN" || codeMessage.Locale != "en" || codeMessage.TemplateParameters["brand_label"] != fixture.settings.BrandName {
 		t.Fatal("SMS purpose or approved provider parameters changed")
 	}
-	if err := notify.Code(fixture.ctx, fixture.oldPhone, "unknown", "123456", "", ""); err == nil || len(fixture.received) != 0 {
+	if err := DeliverCode(fixture.ctx, fixture.oldPhone, "unknown", "123456", "", ""); err == nil || len(fixture.received) != 0 {
 		t.Fatal("unsupported purpose sent an SMS")
 	}
 	fixture.status.Store(503)
@@ -262,7 +262,7 @@ func (fixture *securitySMSFixture) verifyAuditTransactions(t *testing.T) *model.
 	}
 
 	var count int
-	if err := fixture.engine.DB().QueryRow("SELECT count(*) FROM delivery_jobs").Scan(&count); err != nil || count != 0 {
+	if err := fixture.engine.DB().QueryRow("SELECT count(*) FROM delivery_jobs WHERE kind IN ('security','security_sms')").Scan(&count); err != nil || count != 0 {
 		t.Fatal("notification escaped rollback", err, count)
 	}
 
@@ -336,7 +336,7 @@ func (fixture *securitySMSFixture) verifySnapshots(t *testing.T, u *model.User) 
 		}
 	}
 
-	rows, err := fixture.engine.QueryString("SELECT state,attempts,last_status,last_result FROM delivery_jobs ORDER BY id")
+	rows, err := fixture.engine.QueryString("SELECT state,attempts,last_status,last_result FROM delivery_jobs WHERE kind='security_sms' ORDER BY id")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -353,7 +353,7 @@ func (fixture *securitySMSFixture) verifyRetries(t *testing.T, first []notify.SM
 	t.Helper()
 	var count int
 	fixture.status.Store(200)
-	if _, err := fixture.engine.Exec("UPDATE delivery_jobs SET next_attempt_at=now()"); err != nil {
+	if _, err := fixture.engine.Exec("UPDATE delivery_jobs SET next_attempt_at=now() WHERE kind='security_sms'"); err != nil {
 		t.Fatal(err)
 	}
 	if err := Drain(fixture.ctx); err != nil {

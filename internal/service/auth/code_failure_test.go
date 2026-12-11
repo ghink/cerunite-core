@@ -205,7 +205,7 @@ func TestFailedCodeDeliveryPreservesCleanupFailure(t *testing.T) {
 
 			database.E = testutil.SQLEngine(t, testutil.SQLFixture{Query: func(context.Context, string, []driver.NamedValue) (driver.Rows, error) {
 				return testutil.SQLRows([]string{"value"}), nil
-			}})
+			}, Exec: acceptCodeHistoryInsert(t)})
 			// 未配置邮件，因此投递需要清理质询信息
 			id, err := SendCode(context.Background(), "user@example.test", "login", "browser", "account", "", "127.0.0.1", SourceApplication{})
 
@@ -217,5 +217,16 @@ func TestFailedCodeDeliveryPreservesCleanupFailure(t *testing.T) {
 				t.Fatal("failed delivery discarded cleanup outage", err)
 			}
 		})
+	}
+}
+
+// acceptCodeHistoryInsert 让隔离的认证用例只接受终态投递记录的写入
+func acceptCodeHistoryInsert(t *testing.T) func(context.Context, string, []driver.NamedValue) (driver.Result, error) {
+	t.Helper()
+	return func(_ context.Context, query string, _ []driver.NamedValue) (driver.Result, error) {
+		if !strings.Contains(query, "INSERT INTO") || !strings.Contains(query, "delivery_jobs") {
+			t.Fatal("unexpected operation while recording verification delivery")
+		}
+		return driver.RowsAffected(1), nil
 	}
 }

@@ -111,7 +111,7 @@ func sendMailJob(ctx context.Context, j *job) (int, error) {
 		j.cancelled = err == nil
 		return 0, err
 	}
-	return 0, notify.SendEmailFor(ctx, mail.ConnectorID, mail.To, mail.Subject, mail.Body)
+	return 0, notify.SendEmailFor(ctx, mail.ConnectorID, mail.To, notify.Email{Subject: mail.Subject, Text: mail.Body, HTML: mail.HTML})
 }
 
 // sendSecurityMailJob 解码并传递排队中的安全消息
@@ -129,7 +129,7 @@ func sendSecurityMailJob(ctx context.Context, j *job) (int, error) {
 	}
 
 	subject, body := notify.SecurityMail(notice.Locale, notice.Brand, notice.Type, notice.CreatedAt, notify.NoticeZone(notice.Zoneinfo))
-	return 0, notify.SendEmailFor(ctx, notice.ConnectorID, notice.Email, subject, body)
+	return 0, notify.SendEmailFor(ctx, notice.ConnectorID, notice.Email, notify.Email{Subject: subject, Text: body, HTML: notify.SystemMailHTML(body, "")})
 }
 
 // webhookDestination 加载一个作业的启用了连接器，并为其提供地址和签名密钥

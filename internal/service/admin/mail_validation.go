@@ -8,6 +8,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/i18n/content"
+	"git.ghink.net/ghink/cerunite-core/internal/service/notify"
 	"go.gh.ink/toolbox/data"
 )
 
@@ -58,6 +59,19 @@ func validateMailTemplate(template model.MailTemplate, field string) error {
 
 		if strings.Contains(text, "{{") || strings.Contains(text, "}}") {
 			return apperrors.WithField(apperrors.ErrTemplateVariableInvalid, strings.Join([]string{field, entry.name}, "."))
+		}
+	}
+
+	if template.HTML != "" {
+		htmlField := data.StrConcat(field, ".html")
+		if len(template.HTML) > 64*1024 {
+			return apperrors.WithFieldByteRange(apperrors.ErrFieldTextLength, htmlField, 0, 64*1024)
+		}
+		if !strings.Contains(template.HTML, "{{code}}") {
+			return apperrors.WithField(apperrors.ErrFieldCodeRequired, htmlField)
+		}
+		if err := notify.ValidateCodeHTML(template.HTML); err != nil {
+			return apperrors.WithField(err, htmlField)
 		}
 	}
 

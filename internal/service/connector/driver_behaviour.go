@@ -66,8 +66,11 @@ func valuesOnly(validate func(map[string]any) error) providerValidation {
 
 // gatewaySMS 提供 HTTP 短信网关所使用的目标和签名
 func gatewaySMS(record Record, secrets map[string]string) SMSConfig {
-	return SMSConfig{ID: record.ID, Kind: record.Kind, Endpoint: String(record.Configuration, "endpoint"),
-		AuthenticationHeader: secrets["authentication_header"], SigningSecret: secrets["signing_secret"]}
+	return SMSConfig{
+		ID: record.ID, Kind: record.Kind, Endpoint: String(record.Configuration, "endpoint"),
+		WebhookFormat:        String(record.Configuration, "webhook_format"),
+		AuthenticationHeader: secrets["authentication_header"], SigningSecret: secrets["signing_secret"],
+	}
 }
 
 // smsProjection 声明云驱动程序存储的值如何到达其提供方 SDK

@@ -279,6 +279,8 @@ type SMSConfig struct {
 	Kind string
 	// Endpoint 定位已配置的 HTTP 短信网关
 	Endpoint string
+	// WebhookFormat 决定验证码网关收到的请求格式
+	WebhookFormat string
 	// AuthenticationHeader 保存发送给短信网关的完整 HTTP 认证头值
 	AuthenticationHeader string
 	// SigningSecret 验证 HTTP 短信网关请求

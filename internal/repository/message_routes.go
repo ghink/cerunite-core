@@ -42,8 +42,8 @@ func (routes MessageRouteBindings) Connector(channel, purpose string) string {
 		}
 	}
 
-	// 尚未设置顺序时，登录验证码使用最早创建且仍启用的发送方
-	if purpose == "login" && len(order) == 0 && len(enabled) > 0 {
+	// 尚未设置顺序时，登录与联系方式验证使用最早创建且仍启用的发送方
+	if (purpose == "login" || purpose == "contact") && len(order) == 0 && len(enabled) > 0 {
 		return enabled[0]
 	}
 	return ""

@@ -87,11 +87,12 @@ func TestPublicCapabilitiesRouting(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 只启用一个发送方时登录可直接发送，其他用途仍需配置
+	// 新启用的邮件连接器同时提供登录和联系方式验证，密码重置仍需配置
 	auto, err := connector.PublicCapabilities(t.Context(), "")
 	id, resolveErr := connector.DeliveryID(t.Context(), "email", "login", "")
-	if err != nil || resolveErr != nil || id != first || !auto.MessageDelivery["email"]["login"] || auto.MessageDelivery["email"]["reset"] {
-		t.Fatal("single login sender selection disagreed", err, resolveErr)
+	if err != nil || resolveErr != nil || id != first || !auto.MessageDelivery["email"]["login"] ||
+		!auto.MessageDelivery["email"]["contact"] || auto.MessageDelivery["email"]["reset"] {
+		t.Fatal("single sender availability disagreed", err, resolveErr)
 	}
 
 	if _, err := engine.Exec(data.StrConcat(

@@ -7,13 +7,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"io"
+
 	"maps"
 	"net/http"
 	"regexp"
 	"time"
 
-	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
 	"git.ghink.net/ghink/cerunite-core/internal/infra/deliveryhttp"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/i18n"
@@ -21,9 +20,15 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"git.ghink.net/ghink/cerunite-core/internal/service/connector"
 	"git.ghink.net/ghink/cerunite-core/internal/service/policy"
-	"go.gh.ink/json"
+
 	"go.gh.ink/toolbox/data"
 )
+
+// SMSCodePayload 保存网关使用的原始验证码，不受云服务商参数名影响
+type SMSCodePayload struct {
+	// Code 是本次投递的验证码
+	Code string `json:"code"`
+}
 
 // SMS 包含目标、提供方模板和有界投递元数据
 type SMS struct {
@@ -41,6 +46,8 @@ type SMS struct {
 	SignName string `json:"sign_name,omitempty"`
 	// TemplateParameters 将提供方参数映射到它们的消息值
 	TemplateParameters map[string]string `json:"template_parameters"`
+	// Payload 在加密的任务中保留网关需要的验证码
+	Payload *SMSCodePayload `json:"payload,omitempty"`
 	// IP 记录原始请求地址
 	IP string `json:"ip,omitempty"`
 	// ParameterOrder 保留提供方参数顺序
@@ -77,7 +84,13 @@ func NewSMS(p policy.Settings, connectorID, locale, purpose, to string, payload 
 		}
 	}
 
+	var verification *SMSCodePayload
+	if code := payload["code"]; purpose != "security" && code != "" {
+		verification = &SMSCodePayload{Code: code}
+	}
+
 	return SMS{
+		Payload:            verification,
 		ConnectorID:        connectorID,
 		ParameterOrder:     append([]string(nil), t.ParameterOrder...),
 		ID:                 security.Token(),
@@ -88,34 +101,6 @@ func NewSMS(p policy.Settings, connectorID, locale, purpose, to string, payload 
 		SignName:           t.SignName,
 		TemplateParameters: parameters,
 	}, nil
-}
-
-// sms 根据所选模板生成验证短信
-func sms(ctx context.Context, to, purpose, code, ip, clientID string) error {
-	p := policy.Defaults()
-
-	if database.ForContext(ctx) != nil {
-		var err error
-		p, err = policy.ForApplication(ctx, clientID)
-
-		if err != nil {
-			return err
-		}
-	}
-
-	// 用选定策略生成短信的模板和参数，之后再交给具体发送驱动
-	message, err := NewSMS(
-		p, p.MessageRoutes.SMS[purpose], content.Preferred(ctx, p.DefaultLocale), purpose, to,
-		map[string]string{"code": code, "minutes": "10"},
-	)
-
-	if err != nil {
-		return err
-	}
-
-	message.IP = ip
-	_, err = SendSMS(ctx, message)
-	return err
 }
 
 // SecuritySMS 根据接收方所在地区的事件时间，从保存的模板中生成安全通知短信
@@ -187,9 +172,12 @@ func sendWebhookSMS(ctx context.Context, cfg connector.SMSConfig, message SMS) (
 		return 0, apperrors.ErrSMSMessageInvalid
 	}
 
-	body, err := json.Marshal(message)
+	body, err := webhookSMSBody(cfg.WebhookFormat, message)
 
-	if err != nil || len(body) > 32768 {
+	if err != nil {
+		return 0, err
+	}
+	if len(body) > 32768 {
 		return 0, apperrors.ErrSMSMessageInvalid
 	}
 
@@ -216,13 +204,7 @@ func sendWebhookSMS(ctx context.Context, cfg connector.SMSConfig, message SMS) (
 	}
 
 	defer resp.Body.Close()
-	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
-
-	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return resp.StatusCode, apperrors.ErrSMSRejected
-	}
-
-	return resp.StatusCode, nil
+	return webhookSMSResult(resp, cfg.WebhookFormat)
 }
 
 // signWebhookSMS 为已启用签名的短信请求添加时间戳和原始正文的校验值

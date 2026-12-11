@@ -3,6 +3,8 @@ package handler
 import (
 	"bytes"
 	"io"
+	"mime"
+	"mime/multipart"
 	"mime/quotedprintable"
 	"net"
 	"net/mail"
@@ -99,7 +101,14 @@ func decodedNoticeMail(raw []byte) (string, error) {
 		return "", err
 	}
 	content := message.Body
-	if strings.EqualFold(message.Header.Get("Content-Transfer-Encoding"), "quoted-printable") {
+	mediaType, params, _ := mime.ParseMediaType(message.Header.Get("Content-Type"))
+	if mediaType == "multipart/alternative" {
+		plain, err := multipart.NewReader(content, params["boundary"]).NextPart()
+		if err != nil {
+			return "", err
+		}
+		content = plain
+	} else if strings.EqualFold(message.Header.Get("Content-Transfer-Encoding"), "quoted-printable") {
 		content = quotedprintable.NewReader(content)
 	}
 	body, err := io.ReadAll(content)

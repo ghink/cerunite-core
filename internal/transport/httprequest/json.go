@@ -16,6 +16,9 @@ import (
 // JSONBodyLimit 限制普通 JSON 请求的大小，头像上传另行处理
 const JSONBodyLimit = 64 * 1024
 
+// TemplateSettingsLimit 限制同时包含多种语言 HTML 邮件模板的管理配置请求
+const TemplateSettingsLimit = 512 * 1024
+
 // BindJSON 使用应用绑定器解码 JSON，并保留解析错误
 func BindJSON(c fiber.Ctx, value any) error {
 	return apperrors.WithCause(apperrors.ErrRequestInvalid, c.Bind().JSON(value))

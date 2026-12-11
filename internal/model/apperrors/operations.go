@@ -153,8 +153,8 @@ var ErrDeletionReviewRequired = newFault("deletion_review_required", KindConflic
 // ErrDeletionStatusInvalid 拒绝不支持的删除请求状态过滤器
 var ErrDeletionStatusInvalid = newFault("deletion_status_invalid", KindInvalid, "invalid deletion request status")
 
-// ErrDeliveryRetryRejected 阻止对不再处于失败状态的投递进行重试
-var ErrDeliveryRetryRejected = newFault("delivery_retry_rejected", KindConflict, "only failed deliveries can be retried")
+// ErrDeliveryRetryRejected 只允许重试失败的后台投递任务
+var ErrDeliveryRetryRejected = newFault("delivery_retry_rejected", KindConflict, "only failed queued deliveries can be retried")
 
 // ErrDirectPlatformCredentialsRequired 指导直接连接的小程序向应用管理发送凭据更新
 var ErrDirectPlatformCredentialsRequired = newFault(

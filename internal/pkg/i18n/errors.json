@@ -388,8 +388,8 @@
     "en": "Delivery queue unavailable"
   },
   "delivery_retry_rejected": {
-    "zh-CN": "只能重试失败的投递",
-    "en": "Only failed deliveries can be retried"
+    "zh-CN": "只能重试失败的后台投递任务。验证码请回到验证页面重新获取",
+    "en": "Only failed queued deliveries can be retried. Request a new verification code from the verification page."
   },
   "device_authorisation_expired": {
     "zh-CN": "设备授权无效或已过期，请返回原设备重试",

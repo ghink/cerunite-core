@@ -14,7 +14,7 @@ import (
 )
 
 // RenderCode 渲染本地化的验证电子邮件模板
-func RenderCode(p policy.Settings, locale, purpose, code string) (string, string) {
+func RenderCode(p policy.Settings, locale, purpose, code string) (Email, error) {
 	selected := content.Select(p.CodeMailTemplates, locale, p.DefaultLocale)
 	mail := p.CodeMailTemplates[selected]
 	subject, body := mail.Subject, mail.Body
@@ -23,6 +23,7 @@ func RenderCode(p policy.Settings, locale, purpose, code string) (string, string
 		"login":    {"登录", "sign-in"},
 		"reset":    {"重置密码", "password reset"},
 		"contact":  {"联系方式验证", "contact verification"},
+		"test":     {"投递测试", "delivery test"},
 	}
 	label := i18n.Text(selected, "验证", "verification")
 
@@ -33,7 +34,11 @@ func RenderCode(p policy.Settings, locale, purpose, code string) (string, string
 	// 用已选语言下的品牌名和用途替换模板占位符，主题与正文使用同一组值
 	brand := p.BrandNameI18n.Pick(selected, p.BrandName)
 	render := strings.NewReplacer("{{brand}}", brand, "{{code}}", code, "{{minutes}}", "10", "{{purpose}}", label)
-	return render.Replace(subject), render.Replace(body)
+	rich, err := renderCodeHTML(mail.HTML, codeMailValues{Brand: brand, Code: code, Minutes: "10", Purpose: label})
+	if err != nil {
+		return Email{}, err
+	}
+	return Email{Subject: render.Replace(subject), Text: render.Replace(body), HTML: rich}, nil
 }
 
 var linkMailBodyEnglish = data.StrConcat(

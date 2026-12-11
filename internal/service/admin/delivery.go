@@ -8,6 +8,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/model/auditevent"
 
 	"go.gh.ink/json"
+	"go.gh.ink/toolbox/data"
 	"xorm.io/xorm"
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
@@ -20,7 +21,6 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/service/notify"
 	oidcsvc "git.ghink.net/ghink/cerunite-core/internal/service/oidc"
 	"git.ghink.net/ghink/cerunite-core/internal/service/policy"
-	"go.gh.ink/toolbox/data"
 )
 
 // lockWriterAuthority 在独立资源发生变化时，保留已认证的操作者
@@ -77,6 +77,7 @@ func QueueTestWebhook(ctx context.Context, engine *xorm.Engine, source Operation
 type delivery struct {
 	ID            int64     `xorm:"'id'" json:"id"`
 	Kind          string    `json:"kind"`
+	Purpose       string    `json:"purpose,omitempty"`
 	EndpointID    *string   `xorm:"'endpoint_id'" json:"endpoint_id"`
 	EventID       string    `xorm:"'event_id'" json:"event_id"`
 	Attempts      int       `json:"attempts"`
@@ -87,14 +88,19 @@ type delivery struct {
 	CreatedAt     time.Time `json:"created_at"`
 }
 
+// deliveryConnectorColumn 兼顾事件目标外键与邮件、短信保存的连接器标识
+const deliveryConnectorColumn = `COALESCE(endpoint_id, CASE WHEN kind IN ('email','sms') THEN NULLIF(payload->>'connector_id','') END)`
+
 // ListDeliveries 读取一页通知投递结果
 func ListDeliveries(ctx context.Context, engine *xorm.Engine, p model.Page, endpointID, state string) ([]delivery, int64, error) {
 	s := engine.Context(ctx).Table("delivery_jobs").
-		Select("id,kind,endpoint_id,event_id,attempts,state,last_status,last_result,next_attempt_at,created_at")
+		Select(data.StrConcat("id,kind,", deliveryConnectorColumn, " AS endpoint_id,",
+			"CASE WHEN kind IN ('email','sms') THEN COALESCE(payload->>'purpose','') ELSE '' END AS purpose,",
+			"event_id,attempts,state,last_status,last_result,next_attempt_at,created_at"))
 	defer s.Close()
 
 	if endpointID != "" {
-		s.Where("endpoint_id=?", endpointID)
+		s.Where(data.StrConcat(deliveryConnectorColumn, "=?"), endpointID)
 	}
 
 	if state != "" {
@@ -112,6 +118,7 @@ func RetryDelivery(ctx context.Context, engine *xorm.Engine, source OperationAut
 	target := strconv.FormatInt(id, 10)
 	err := writeOperation(ctx, engine, source, auditevent.AdminDeliveryRetried, target, func(tx *xorm.Session, _ *model.User) error {
 		n, e := tx.Table("delivery_jobs").Where("id=? AND state='failed'", id).
+			And("(kind NOT IN ('email','sms') OR COALESCE(payload->>'purpose','') IN ('','test'))").
 			SetExpr("next_attempt_at", "now()").SetExpr("updated_at", "now()").
 			Update(map[string]any{"state": "pending", "attempts": 0})
 
@@ -147,24 +154,17 @@ func QueueTestEmail(ctx context.Context, engine *xorm.Engine, source OperationAu
 			return err
 		}
 
-		// 按收件场景选出邮件的语言和品牌文案，再创建测试投递任务
+		// 用未关联登录挑战的测试码，验证管理员保存的邮件模板
 		locale := i18n.Locale(ctx, p.DefaultLocale)
-		brand := p.BrandNameI18n.Pick(locale, p.BrandName)
-
-		return events.QueueMail(
-			tx,
-			events.Mail{
-				ConnectorID: id,
-				Purpose:     "security",
-				To:          *u.Email,
-				Subject:     data.StrConcat(brand, i18n.Text(locale, " 投递测试", " delivery test")),
-				Body: data.StrConcat(brand, i18n.Text(
-					locale,
-					" 账号中心测试邮件。账号凭据没有变更。",
-					" account centre test. No account credentials were changed.",
-				)),
-			},
-		)
+		mail, err := notify.RenderCode(p, locale, "test", security.Code())
+		if err != nil {
+			return err
+		}
+		intro := i18n.Text(locale, "这是一封账号中心测试邮件。测试码不能用于登录。", "This is an account centre test. The test code cannot be used to sign in.")
+		return events.QueueTestMail(tx, events.Mail{
+			ConnectorID: id, Purpose: "security", To: *u.Email,
+			Subject: mail.Subject, Body: data.StrConcat(intro, "\n\n", mail.Text), HTML: mail.HTML,
+		})
 	})
 
 	return resourceFailure(e, "admin.delivery.email.test", id)
@@ -192,26 +192,30 @@ func queueTestSMS(ctx context.Context, tx *xorm.Session, connectorID, phone stri
 	if err != nil {
 		return err
 	}
-	now, err := database.WallClock(tx)
+	record, err := connector.GetIn(ctx, tx, connectorID)
 	if err != nil {
 		return err
 	}
-	locale := i18n.Locale(ctx, p.DefaultLocale)
 
-	// 使用标准的测试事件安全模板
-	message, err := notify.NewSMS(p, connectorID, locale, "security", phone, map[string]string{
-		"event": auditevent.AdminSMSNotificationTest,
-		"time":  now.Format(time.RFC3339),
-		"message": i18n.Text(
-			locale,
-			"这是一条账号中心投递测试短信，账号凭据没有变更。",
-			"This is an account centre SMS delivery test. No credentials were changed.",
-		),
-	})
+	locale := i18n.Locale(ctx, p.DefaultLocale)
+	var message notify.SMS
+	if record.Kind == "sms" && connector.String(record.Configuration, "webhook_format") == "logto" {
+		// 测试码只用于检查投递，不建立可登录或绑定账号的验证码挑战
+		message, err = notify.NewSMS(p, connectorID, locale, "contact", phone, map[string]string{"code": security.Code(), "minutes": "10"})
+	} else {
+		now, timeErr := database.WallClock(tx)
+		if timeErr != nil {
+			return timeErr
+		}
+		message, err = notify.NewSMS(p, connectorID, locale, "security", phone, map[string]string{
+			"event": auditevent.AdminSMSNotificationTest, "time": now.Format(time.RFC3339),
+			"message": i18n.Text(locale, "这是一条账号中心测试短信，账号凭据没有变更。", "This is an account centre SMS delivery test. No credentials were changed."),
+		})
+	}
 	if err != nil {
 		return err
 	}
-	return events.QueueSMS(tx, message)
+	return events.QueueTestSMS(tx, message)
 }
 
 // SigningKeys 列出公开的签名密钥信息

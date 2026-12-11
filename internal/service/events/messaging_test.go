@@ -3,6 +3,7 @@ package events
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,7 @@ import (
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
 	"git.ghink.net/ghink/cerunite-core/internal/model"
+	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/i18n"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"git.ghink.net/ghink/cerunite-core/internal/service/connector"
@@ -129,14 +131,14 @@ func testApplicationMessageDelivery(t *testing.T) {
 		t.Fatal(err)
 	}
 	appCtx := i18n.WithLocale(ctx, "en")
-	if err := notify.Code(appCtx, "person@example.test", "login", "123456", "", client.ID); err != nil {
+	if err := DeliverCode(appCtx, "person@example.test", "login", "123456", "", client.ID); err != nil {
 		t.Fatal(err)
 	}
 	if body := receiveMail(t, appInbox); !strings.Contains(body, "Application code 123456 for Application brand") ||
 		!strings.Contains(body, "application@example.test") {
 		t.Fatal("application email content or sender lost")
 	}
-	if err := notify.Code(appCtx, "+14155552671", "login", "234567", "", client.ID); err != nil {
+	if err := DeliverCode(appCtx, "+14155552671", "login", "234567", "", client.ID); err != nil {
 		t.Fatal(err)
 	}
 
@@ -147,7 +149,7 @@ func testApplicationMessageDelivery(t *testing.T) {
 	if len(systemInbox) > 0 || len(systemSMS) > 0 {
 		t.Fatal("application message sent through system channel")
 	}
-	if err := notify.Code(ctx, "person@example.test", "login", "345678", "", ""); err != nil {
+	if err := DeliverCode(ctx, "person@example.test", "login", "345678", "", ""); err != nil {
 		t.Fatal(err)
 	}
 
@@ -158,13 +160,15 @@ func testApplicationMessageDelivery(t *testing.T) {
 	if _, err := database.E.Exec("UPDATE connectors SET enabled=false WHERE id IN (?,?)", appMail.ID, appSender.ID); err != nil {
 		t.Fatal(err)
 	}
-	if notify.Code(appCtx, "person@example.test", "login", "456789", "", client.ID) == nil || notify.Code(appCtx, "+14155552671", "login",
+	if DeliverCode(appCtx, "person@example.test", "login", "456789", "", client.ID) == nil || DeliverCode(appCtx, "+14155552671", "login",
 		"456789", "", client.ID) == nil {
 		t.Fatal("disabled application sender accepted")
 	}
 	if len(systemInbox) > 0 || len(systemSMS) > 0 {
 		t.Fatal("unavailable application sender fell back")
 	}
+	requireCodeOutcomes(t, "email", appMail.ID, 0)
+	requireCodeOutcomes(t, "sms", appSender.ID, 204)
 	testPinnedMail(t, p, systemMail, appMail, systemInbox, appInbox)
 }
 
@@ -238,5 +242,55 @@ func receiveSMS(t *testing.T, inbox <-chan notify.SMS) notify.SMS {
 	case <-time.After(2 * time.Second):
 		t.Fatal("missing local SMS")
 		return notify.SMS{}
+	}
+}
+
+// requireCodeOutcomes 检查邮件和短信的成功、失败结果均保留了连接器且未存储收件信息
+func requireCodeOutcomes(t *testing.T, channel, connectorID string, acceptedStatus int) {
+	t.Helper()
+	var rows []struct {
+		State, Payload       string
+		Attempts, LastStatus int
+	}
+	err := database.E.Table("delivery_jobs").Select("state,payload::text AS payload,attempts,last_status").
+		Where("kind=? AND payload->>'connector_id'=?", channel, connectorID).Asc("id").Find(&rows)
+	if err != nil || len(rows) != 2 || rows[0].State != "delivered" || rows[0].LastStatus != acceptedStatus || rows[1].State != "failed" {
+		t.Fatal("expected an accepted and a rejected delivery for the selected connector", channel, err)
+	}
+
+	for _, row := range rows {
+		var fields map[string]string
+		if json.Unmarshal([]byte(row.Payload), &fields) != nil || len(fields) != 2 ||
+			fields["purpose"] != "login" || fields["connector_id"] != connectorID || row.Attempts != 1 {
+			t.Fatal("verification history contains unexpected metadata", channel)
+		}
+	}
+}
+
+// TestAcceptedCodeSurvivesHistoryFailure 验证记录存储故障不会让已经发出的验证码失效
+func TestAcceptedCodeSurvivesHistoryFailure(t *testing.T) {
+	engine := outcomeFixture(t)
+	_, inbox := messageSMTP(t, "sender@example.test")
+	if _, err := engine.Exec("ALTER TABLE delivery_jobs RENAME TO unavailable_delivery_jobs"); err != nil {
+		t.Fatal(err)
+	}
+	if err := DeliverCode(t.Context(), "recipient@example.test", "login", "246810", "", ""); err != nil {
+		t.Fatal("history failure changed the delivery outcome", err)
+	}
+	if !strings.Contains(receiveMail(t, inbox), "246810") {
+		t.Fatal("missing verification email")
+	}
+}
+
+// TestUnassignedCodeRoute 不向未为该用途启用的渠道发送验证码
+func TestUnassignedCodeRoute(t *testing.T) {
+	engine := outcomeFixture(t)
+	_, inbox := messageSMTP(t, "sender@example.test")
+	testutil.ChangeIdentitySettings(t, engine, func(p *policy.Settings) {
+		p.MessageRoutes.Email = nil
+	})
+	err := DeliverCode(t.Context(), "recipient@example.test", "reset", "135790", "", "")
+	if !errors.Is(err, apperrors.ErrMailNotConfigured) || len(inbox) != 0 {
+		t.Fatal("a sender outside the selected routes received the reset code", err)
 	}
 }

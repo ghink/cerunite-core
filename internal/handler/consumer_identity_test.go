@@ -235,6 +235,9 @@ func (fixture *consumerFixture) verifySMSDelivery(phone string, delivered <-chan
 
 	_, _, view := fixture.send("GET", "/admin/deliveries", nil, fixture.adminCookies, fixture.adminSession.CSRF, 200)
 
+	if !bytes.Contains(view, []byte(`"purpose":"test"`)) {
+		t.Fatal("completed test delivery lost its purpose")
+	}
 	if bytes.Contains(view, []byte(phone)) || bytes.Contains(view, []byte("test-only-sms-secret")) {
 		t.Fatal("delivery dashboard exposed SMS payload")
 	}

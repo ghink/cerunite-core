@@ -24,6 +24,9 @@ func (policy routePolicy) bodyLimit() int {
 	if policy.avatarBytes {
 		return avatarBodyLimit
 	}
+	if policy.templateSettings {
+		return httprequest.TemplateSettingsLimit
+	}
 	if policy.errors == machineOAuthErrorFormat {
 		return managementapi.ProtocolBodyLimit
 	}

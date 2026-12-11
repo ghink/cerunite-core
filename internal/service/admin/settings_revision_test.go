@@ -299,9 +299,11 @@ func TestSignInPreferenceAndSenderPriority(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	id, err := connector.DeliveryIDWithEngine(t.Context(), engine, "email", "login", "")
-	if err != nil || id != first {
-		t.Fatal("adding another sender changed the automatic login route", id, err)
+	for _, tc := range []struct{ channel, purpose, expected string }{{"email", "login", first}, {"email", "contact", first}, {"sms", "contact", sms}} {
+		id, err := connector.DeliveryIDWithEngine(t.Context(), engine, tc.channel, tc.purpose, "")
+		if err != nil || id != tc.expected {
+			t.Fatal("incorrect automatic sender", tc.channel, tc.purpose, id, err)
+		}
 	}
 
 	for _, body := range []string{
@@ -334,7 +336,7 @@ func TestSignInPreferenceAndSenderPriority(t *testing.T) {
 
 	verify := func(channel, want string) {
 		t.Helper()
-		for _, purpose := range []string{"login", "reset", "security"} {
+		for _, purpose := range []string{"login", "contact", "reset", "security"} {
 			id, err := connector.DeliveryIDWithEngine(t.Context(), engine, channel, purpose, "")
 			if id != want || err != nil {
 				t.Fatal("sender did not follow channel priority", channel, purpose, id, err)

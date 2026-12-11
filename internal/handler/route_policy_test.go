@@ -24,6 +24,11 @@ func TestRegisteredRoutePolicy(t *testing.T) {
 		image := route.Handler == "handler/browserauth.UploadAccountAvatar" || route.Handler == "handler/adminapi.UserAvatarUpload"
 		session := route.Method == http.MethodGet && route.Handler == "handler/browserauth.Session"
 		management := route.Handler == "handler/managementapi.Token" || route.Handler == "handler/managementapi.RevokeToken"
+		templates := route.Handler == "handler/adminapi.UpdateSettings" ||
+			route.Handler == "handler/adminapi.CreateClient" || route.Handler == "handler/adminapi.UpdateClient"
+		if classification.templateSettings != templates {
+			t.Fatalf("wrong template budget for %s %s", route.Method, route.Path)
+		}
 		if classification.avatarBytes != image || classification.rejection.SessionProbe != session ||
 			(classification.errors == machineOAuthErrorFormat) != management {
 			t.Fatalf("early policy differs from the handler of %s %s", route.Method, route.Path)
@@ -117,7 +122,7 @@ func TestRoutePolicyMalformedPaths(t *testing.T) {
 	}
 }
 
-// TestRoutePolicyAppliesBeforeRouting 将 oversized bodies 翻译为“巨大的身躯”，将 through the early production guard 翻译为“穿过早期生产防护装置”
+// TestRoutePolicyAppliesBeforeRouting 验证路由匹配前会按端点的正文上限拒绝过大的请求
 func TestRoutePolicyAppliesBeforeRouting(t *testing.T) {
 	app := fiber.New(fiber.Config{ErrorHandler: renderError, CaseSensitive: true})
 	app.Use(limitRequestBody)

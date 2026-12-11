@@ -26,61 +26,64 @@ type Mail struct {
 	Subject string `json:"subject"`
 	// Body 持有渲染后的纯文本内容
 	Body string `json:"body"`
+	// HTML 保存排队时渲染的富文本正文
+	HTML string `json:"html,omitempty"`
 }
 
-// QueueMail 加密一封电子邮件并将其排队，以便在调用者的事务中投递
-func QueueMail(tx *xorm.Session, mail Mail) error {
-	var err error
-	mail.ConnectorID, err = queueConnector(tx, "email", mail.Purpose, mail.ConnectorID)
+// QueueMail 加密邮件并在业务事务中加入投递队列
+func QueueMail(tx *xorm.Session, mail Mail) error { return queueMail(tx, mail, false) }
+
+// QueueTestMail 加密测试邮件，并在投递记录中标记测试用途
+func QueueTestMail(tx *xorm.Session, mail Mail) error { return queueMail(tx, mail, true) }
+
+// queueMail 在排队时确定发送方，确保真正发送时使用相同连接器
+func queueMail(tx *xorm.Session, mail Mail, test bool) error {
+	id, err := queueConnector(tx, "email", mail.Purpose, mail.ConnectorID)
 	if err != nil {
 		return err
 	}
-
-	raw, e := json.Marshal(mail)
-	if e != nil {
-		return e
-	}
-	sealed, e := security.Seal(string(raw))
-	if e != nil {
-		return e
-	}
-	payload, _ := json.Marshal(map[string]string{"sealed": sealed})
-	_, e = tx.Table("delivery_jobs").
-		Insert(map[string]any{
-			"kind":     "email",
-			"event_id": security.Token(),
-			"payload":  string(payload),
-		})
-	return e
+	mail.ConnectorID = id
+	return queueMessage(tx, "email", id, security.Token(), mail, test)
 }
 
-// QueueSMS 加密并排队一条短信以待投递
-func QueueSMS(tx *xorm.Session, message notify.SMS) error {
-	selectedID, err := queueConnector(tx, "sms", message.Purpose, message.ConnectorID)
+// QueueSMS 加密短信并在业务事务中加入投递队列
+func QueueSMS(tx *xorm.Session, message notify.SMS) error { return queueSMS(tx, message, false) }
+
+// QueueTestSMS 加密测试短信，并在投递记录中标记测试用途
+func QueueTestSMS(tx *xorm.Session, message notify.SMS) error { return queueSMS(tx, message, true) }
+
+// queueSMS 将选定的连接器随短信快照保存
+func queueSMS(tx *xorm.Session, message notify.SMS, test bool) error {
+	id, err := queueConnector(tx, "sms", message.Purpose, message.ConnectorID)
 	if err != nil {
 		return err
 	}
-
-	raw, err := json.Marshal(struct {
+	return queueMessage(tx, "sms", id, message.ID, struct {
 		notify.SMS
 		ConnectorID string `json:"connector_id"`
-	}{message, selectedID})
+	}{message, id}, test)
+}
+
+// queueMessage 加密收件人与正文，另存允许在管理界面显示的测试信息
+func queueMessage(tx *xorm.Session, kind, connectorID, eventID string, message any, test bool) error {
+	raw, err := json.Marshal(message)
 	if err != nil {
 		return err
 	}
-
-	// 在写入存储前封装敏感值，后续使用时再打开
 	sealed, err := security.Seal(string(raw))
 	if err != nil {
 		return err
 	}
-	payload, _ := json.Marshal(map[string]string{"sealed": sealed})
-	_, err = tx.Table("delivery_jobs").
-		Insert(map[string]any{
-			"kind":     "sms",
-			"event_id": message.ID,
-			"payload":  string(payload),
-		})
+
+	envelope := map[string]string{"sealed": sealed}
+	if test {
+		envelope["purpose"], envelope["connector_id"] = "test", connectorID
+	}
+	payload, err := json.Marshal(envelope)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Table("delivery_jobs").Insert(map[string]any{"kind": kind, "event_id": eventID, "payload": string(payload)})
 	return err
 }
 

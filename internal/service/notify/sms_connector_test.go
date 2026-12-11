@@ -74,14 +74,14 @@ func TestSMSWithoutAnAvailableSenderIsNotRetryable(t *testing.T) {
 func TestMailSenderLookupSeparatesStorageFailureFromAbsence(t *testing.T) {
 	cause := &pq.Error{Code: "08006", Message: "private connection detail"}
 	connectorLookup(t, func() (driver.Rows, error) { return nil, cause })
-	err := SendEmailFor(context.Background(), "abc123def456", "person@example.test", "Subject", "Body")
+	err := SendEmailFor(context.Background(), "abc123def456", "person@example.test", Email{Subject: "Subject", Text: "Body"})
 	var storage *pq.Error
 	if !errors.Is(err, apperrors.ErrConnectorsUnavailable) || !errors.As(err, &storage) || errors.Is(err, apperrors.ErrMailNotConfigured) {
 		t.Fatalf("storage failure was reported as an unconfigured sender: %v", err)
 	}
 
 	connectorLookup(t, func() (driver.Rows, error) { return testutil.SQLRows([]string{"id"}), nil })
-	err = SendEmailFor(context.Background(), "abc123def456", "person@example.test", "Subject", "Body")
+	err = SendEmailFor(context.Background(), "abc123def456", "person@example.test", Email{Subject: "Subject", Text: "Body"})
 	if !errors.Is(err, apperrors.ErrMailNotConfigured) || !errors.Is(err, apperrors.ErrConnectorNotFound) {
 		t.Fatalf("absent sender was not reported as not configured: %v", err)
 	}

@@ -23,7 +23,7 @@ func Settings(c fiber.Ctx) error {
 // UpdateSettings 绑定设置补丁并返回已提交的版本
 func UpdateSettings(c fiber.Ctx) error {
 	var fields map[string]json.RawMessage
-	if !utf8.Valid(c.Body()) || httprequest.JSONBody(c, &fields) != nil || fields == nil {
+	if !utf8.Valid(c.Body()) || httprequest.LimitedJSON(c, &fields, httprequest.TemplateSettingsLimit) != nil || fields == nil {
 		return apperrors.WithField(apperrors.ErrFieldJSON, "request")
 	}
 	patch, revision, err := admin.ParseSettingsPatch(fields)

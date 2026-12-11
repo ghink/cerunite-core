@@ -156,7 +156,9 @@ func saveJobResult(ctx context.Context, j *job, state, result string, status int
 		"next_attempt_at": builder.Expr("statement_timestamp() + ?::int * interval '1 second'", delaySeconds),
 	}
 	if state == "delivered" || state == "cancelled" {
-		fields["payload"] = builder.Expr("CASE WHEN kind='webhook' THEN payload ELSE '{}'::jsonb END")
+		fields["payload"] = builder.Expr(`CASE WHEN kind='webhook' THEN payload
+			WHEN kind IN ('email','sms') AND payload->>'purpose'='test' THEN jsonb_build_object('purpose','test','connector_id',payload->>'connector_id')
+			ELSE '{}'::jsonb END`)
 	}
 	update := builder.Postgres().Update(fields).From("delivery_jobs").Where(builder.Eq{"id": j.ID, "lease_token": j.Lease})
 	_, err := database.ForContext(ctx).Context(ctx).Exec(update)

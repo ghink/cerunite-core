@@ -142,7 +142,10 @@ func issueLink(ctx context.Context, tx *xorm.Session, link OneTimeLink, locale s
 
 	address := data.StrConcat(config.Get().URLs.Account, "/link#token=", raw)
 	subject, body := notify.LinkMail(locale, link.Purpose, address, ttl, p.BrandNameI18n.Pick(locale, p.BrandName))
-	return events.QueueMail(tx, events.Mail{ConnectorID: sender, Purpose: link.Purpose, To: link.Email, Subject: subject, Body: body, LinkHash: link.Hash})
+	return events.QueueMail(tx, events.Mail{
+		ConnectorID: sender, Purpose: link.Purpose, To: link.Email, LinkHash: link.Hash,
+		Subject: subject, Body: body, HTML: notify.SystemMailHTML(body, address),
+	})
 }
 
 // RequestEmailLink 为每一个被接受的联系人排队执行相同的投递任务

@@ -15,6 +15,8 @@ type MailTemplate struct {
 	Subject string `json:"subject"`
 	// Body 包含翻译后的电子邮件正文模板
 	Body string `json:"body"`
+	// HTML 保存可选的富文本邮件模板
+	HTML string `json:"html,omitempty"`
 }
 
 // SMSTemplate 包含已批准的提供方模板及其参数映射

@@ -15,6 +15,7 @@ func deliveryDrivers() []Driver {
 		}},
 
 		{"sms", "sms", "SMS webhook", []Field{
+			{Key: "webhook_format", Label: "Request format", Type: "select", Options: []string{"logto", "cerunite"}, Default: "logto"},
 			f("endpoint", "HTTPS endpoint", "text", true),
 			f("authentication_header", "Authentication Header", "secret", false),
 			f("signing_secret", "HMAC signing secret", "secret", false),

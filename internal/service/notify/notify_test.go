@@ -209,7 +209,7 @@ func TestSMTPEnvelopeAndProductionTLS(t *testing.T) {
 			server := &fakeSMTP{}
 			cfg := startFakeSMTP(t, server)
 
-			err := sendSMTP(context.Background(), cfg, "person@example.com", "Verification", "123456")
+			err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"})
 			<-server.finished
 
 			if !development {
@@ -241,7 +241,7 @@ func TestSMTPAcceptedMessageSurvivesSessionEndFailure(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 400*time.Millisecond)
 			defer cancel()
 
-			if err := sendSMTP(ctx, cfg, "person@example.com", "Verification", "123456"); err != nil {
+			if err := sendSMTP(ctx, cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"}); err != nil {
 				t.Fatalf("accepted message reported as failed: %v", err)
 			}
 			cancel()
@@ -261,7 +261,7 @@ func TestSMTPRejectedMessageRemainsAFailure(t *testing.T) {
 	cfg := startFakeSMTP(t, server)
 	cfg.Username, cfg.Password = "mailer", "wrong-password"
 
-	err := sendSMTP(context.Background(), cfg, "person@example.com", "Verification", "123456")
+	err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"})
 	<-server.finished
 
 	var reply *textproto.Error
@@ -280,7 +280,7 @@ func TestSMTPDistinguishesPermanentRefusalOfTheMessage(t *testing.T) {
 		server := &fakeSMTP{recipient: reply}
 		cfg := startFakeSMTP(t, server)
 
-		err := sendSMTP(context.Background(), cfg, "person@example.com", "Verification", "123456")
+		err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"})
 		<-server.finished
 		var cause *textproto.Error
 		if !errors.Is(err, apperrors.ErrMailDelivery) || !errors.As(err, &cause) || server.sent("DATA") {
@@ -295,7 +295,7 @@ func TestSMTPDistinguishesPermanentRefusalOfTheMessage(t *testing.T) {
 	server := &fakeSMTP{extensions: []string{"AUTH PLAIN"}, rejectLogin: true}
 	cfg := startFakeSMTP(t, server)
 	cfg.Username, cfg.Password = "mailer", "wrong-password"
-	err := sendSMTP(context.Background(), cfg, "person@example.com", "Verification", "123456")
+	err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"})
 	<-server.finished
 	if errors.Is(err, apperrors.ErrMailRejected) || !errors.Is(err, apperrors.ErrMailDelivery) {
 		t.Fatalf("authentication refusal was classified as a refused message: %v", err)
@@ -311,7 +311,7 @@ func TestSMTPMessageCarriesDateAndMessageID(t *testing.T) {
 	for _, extensions := range [][]string{nil, {"8BITMIME"}} {
 		server := &fakeSMTP{extensions: extensions}
 		cfg := startFakeSMTP(t, server)
-		if err := sendSMTP(context.Background(), cfg, "person@example.com", "验证码", plain); err != nil {
+		if err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "验证码", Text: plain}); err != nil {
 			t.Fatal(err)
 		}
 		<-server.finished
@@ -360,7 +360,7 @@ func TestSMTPAnnouncesConfiguredOrDerivedHostName(t *testing.T) {
 		cfg := startFakeSMTP(t, server)
 		cfg.ClientName = configured
 
-		if err := sendSMTP(context.Background(), cfg, "person@example.com", "Verification", "123456"); err != nil {
+		if err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"}); err != nil {
 			t.Fatal(err)
 		}
 		<-server.finished
@@ -395,7 +395,7 @@ func TestSMTPAuthenticatesWithAdvertisedMechanism(t *testing.T) {
 			cfg := startFakeSMTP(t, server)
 			cfg.Username, cfg.Password = "mailer@example.com", "correct horse"
 
-			if err := sendSMTP(context.Background(), cfg, "person@example.com", "Verification", "123456"); err != nil {
+			if err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"}); err != nil {
 				t.Fatal(err)
 			}
 			<-server.finished
@@ -417,7 +417,7 @@ func TestSMTPRefusesUnsupportedAuthentication(t *testing.T) {
 		cfg := startFakeSMTP(t, server)
 		cfg.Username, cfg.Password = "mailer@example.com", "correct horse"
 
-		err := sendSMTP(context.Background(), cfg, "person@example.com", "Verification", "123456")
+		err := sendSMTP(context.Background(), cfg, "person@example.com", Email{Subject: "Verification", Text: "123456"})
 		<-server.finished
 		if !errors.Is(err, apperrors.ErrMailAuthenticationUnsupported) || !errors.Is(err, apperrors.ErrMailDelivery) {
 			t.Fatalf("unsupported authentication was not identified: %v", err)
@@ -475,7 +475,7 @@ func TestSMTPHonoursCancellationAndDeadline(t *testing.T) {
 
 			started := time.Now()
 			cfg := connector.SMTPConfig{Host: "127.0.0.1", Port: port, From: "accounts@example.test"}
-			err = sendSMTP(ctx, cfg, "person@example.test", "Verification", "123456")
+			err = sendSMTP(ctx, cfg, "person@example.test", Email{Subject: "Verification", Text: "123456"})
 			if !errors.Is(err, apperrors.ErrMailDelivery) || time.Since(started) >= time.Second {
 				t.Fatal("SMTP exchange ignored the job lifetime", err)
 			}

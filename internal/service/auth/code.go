@@ -12,7 +12,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/infra/cache"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"git.ghink.net/ghink/cerunite-core/internal/repository"
-	"git.ghink.net/ghink/cerunite-core/internal/service/notify"
+	"git.ghink.net/ghink/cerunite-core/internal/service/events"
 	"git.ghink.net/ghink/cerunite-core/internal/service/policy"
 	"github.com/nyaruka/phonenumbers"
 )
@@ -98,13 +98,13 @@ type codeRateRule struct {
 	window    time.Duration
 }
 
-// SendCode 使用源地址配额为浏览器排队发送验证码
+// SendCode 按源地址限流，为浏览器请求发送验证码
 func SendCode(ctx context.Context, identifier, purpose, browser, audience, userID, ip string, source SourceApplication) (string, error) {
 	return sendCode(ctx, identifier, purpose, browser, audience, userID, ip, source.ID,
 		[]codeRateRule{{"code-ip", ip, 12, time.Hour}})
 }
 
-// SendNativeCode 使用经过验证的应用程序和主体来排队处理联系代码
+// SendNativeCode 为已验证的原生应用和主体发送绑定验证码
 func SendNativeCode(ctx context.Context, identifier, binding, userID, ip string, principal CodePrincipal) (string, error) {
 	if principal.ClientID == "" || len(principal.ClientID) > 128 || len(principal.SubjectHash) != 64 {
 		return "", apperrors.WithContext(apperrors.ErrRequestInvalid, "auth.send_native_code")
@@ -118,7 +118,7 @@ func SendNativeCode(ctx context.Context, identifier, binding, userID, ip string,
 	return sendCode(ctx, identifier, "mini_link", binding, "native", userID, ip, principal.ClientID, rules)
 }
 
-// sendCode 验证策略并排队一个与特定目的相关的验证码
+// sendCode 检查策略和限流，保存挑战并发送对应的验证码
 func sendCode(ctx context.Context, identifier, purpose, browser, audience, userID, ip, clientID string, rules []codeRateRule) (string, error) {
 
 	p, err := policy.Get(ctx)
@@ -162,7 +162,7 @@ func sendCode(ctx context.Context, identifier, purpose, browser, audience, userI
 		return "", err
 	}
 
-	if err := notify.Code(ctx, identifier, purpose, code, ip, clientID); err != nil {
+	if err := events.DeliverCode(ctx, identifier, purpose, code, ip, clientID); err != nil {
 		// 从缓存中原子取出一次性挑战，同一标识只能由一个请求继续处理
 		if cleanupErr := cache.Take(ctx, "code", id, &challenge); cleanupErr != nil && !errors.Is(cleanupErr, apperrors.ErrRecordNotFound) {
 			return "", apperrors.WithContext(apperrors.WithCause(apperrors.ErrCacheUnavailable, errors.Join(cleanupErr, err)), "authentication.code.cleanup")

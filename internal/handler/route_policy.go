@@ -66,11 +66,12 @@ const (
 	issuerOAuthErrorFormat
 )
 
-// routePolicy 描述了在 HTTP 边界处的身体限制、错误渲染和拒绝审计
+// routePolicy 指定请求正文上限、错误响应格式和被拒请求的审计范围
 type routePolicy struct {
-	rejection   middleware.RejectionAudit
-	errors      errorFormat
-	avatarBytes bool
+	rejection        middleware.RejectionAudit
+	errors           errorFormat
+	avatarBytes      bool
+	templateSettings bool
 }
 
 // routePolicyKey 在请求上下文中识别 HTTP 路由策略
@@ -106,6 +107,7 @@ func classifyRoute(method, path string) routePolicy {
 	case browser && strings.HasPrefix(resource, "/"):
 		policy.rejection.Scope = middleware.AuditBrowser
 		policy.avatarBytes = method == fiber.MethodPost && avatarUploadPath(resource)
+		policy.templateSettings = templateSettingsWrite(method, resource)
 	case withinRouteGroup(path, personalAPIPath):
 		policy.rejection.Scope = middleware.AuditPersonal
 
@@ -121,6 +123,22 @@ func classifyRoute(method, path string) routePolicy {
 	}
 
 	return policy
+}
+
+// templateSettingsWrite 只为可编辑多语言邮件模板的管理操作提高正文上限
+func templateSettingsWrite(method, resource string) bool {
+	resource = strings.TrimSuffix(resource, "/")
+	if method == fiber.MethodPost {
+		return resource == "/admin/clients"
+	}
+	if method != fiber.MethodPatch {
+		return false
+	}
+	if resource == "/admin/settings" {
+		return true
+	}
+	id, found := strings.CutPrefix(resource, "/admin/clients/")
+	return found && id != "" && !strings.Contains(id, "/")
 }
 
 // withinRouteGroup 仅在路径片段的边界处与某个组匹配

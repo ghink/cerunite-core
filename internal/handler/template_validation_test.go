@@ -39,6 +39,12 @@ func mailTemplateValidationCases() []fieldValidationCase {
 
 		{"missing-code", "body", model.MailTemplate{Subject: "Verification", Body: "private-rejected-value"}, apperrors.ErrFieldCodeRequired, 0, 0},
 
+		{"html-code", "html", model.MailTemplate{Subject: "Verification", Body: "{{code}}", HTML: "<p>missing</p>"}, apperrors.ErrFieldCodeRequired, 0, 0},
+		{"html-variable", "html", model.MailTemplate{Subject: "Verification", Body: "{{code}}", HTML: "<p>{{code}} {{unknown}}</p>"},
+			apperrors.ErrTemplateVariableInvalid, 0, 0},
+		{"html-size", "html", model.MailTemplate{Subject: "Verification", Body: "{{code}}", HTML: strings.Repeat("x", 64*1024+1)},
+			apperrors.ErrFieldTextLength, 0, 64 * 1024},
+
 		{"subject-variable", "subject", model.MailTemplate{Subject: "{{private_secret}}", Body: "{{code}}"}, apperrors.ErrTemplateVariableInvalid, 0, 0},
 
 		{"body-variable", "body", model.MailTemplate{Subject: "Verification", Body: "{{code}} {{private_secret}}"}, apperrors.ErrTemplateVariableInvalid, 0, 0},
