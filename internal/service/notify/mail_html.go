@@ -16,13 +16,17 @@ type codeMailValues struct {
 
 // ValidateCodeHTML 检查 HTML 邮件的占位符和渲染上下文
 func ValidateCodeHTML(source string) error {
-	_, err := renderCodeHTML(source, codeMailValues{Code: "123456"})
+	rich, err := renderCodeHTML(source, codeMailValues{Code: "123456"})
+	if err != nil {
+		return err
+	}
+	_, _, err = inlineMailImages(rich)
 	return err
 }
 
 // renderCodeHTML 只接受四种邮件占位符，不执行管理员输入的模板命令
 func renderCodeHTML(source string, values codeMailValues) (string, error) {
-	if source == "" {
+	if strings.TrimSpace(source) == "" {
 		return "", nil
 	}
 

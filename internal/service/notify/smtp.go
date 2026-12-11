@@ -6,7 +6,6 @@ import (
 	"errors"
 	"io"
 	"mime"
-	"mime/multipart"
 	"mime/quotedprintable"
 	"net"
 	"net/mail"
@@ -60,7 +59,11 @@ func deliverSMTP(ctx context.Context, cfg connector.SMTPConfig, to string, messa
 	if err = authenticateSMTP(client, cfg, tlsConfig); err != nil {
 		return err
 	}
-	if err = writeSMTP(client, sender, to, smtpMessage(sender, to, message, time.Now())); err != nil {
+	wire, err := smtpMessage(sender, to, message, time.Now())
+	if err != nil {
+		return err
+	}
+	if err = writeSMTP(client, sender, to, wire); err != nil {
 		return err
 	}
 
@@ -204,7 +207,7 @@ func (a *loginAuth) Next(_ []byte, more bool) ([]byte, error) {
 }
 
 // smtpMessage 生成邮件头，在有 HTML 正文时附上两种 MIME 表示
-func smtpMessage(sender *mail.Address, to string, mail Email, sent time.Time) string {
+func smtpMessage(sender *mail.Address, to string, mail Email, sent time.Time) (string, error) {
 	var message strings.Builder
 	headers := []string{
 		data.StrConcat("From: ", sender.String()), data.StrConcat("To: ", to),
@@ -219,20 +222,11 @@ func smtpMessage(sender *mail.Address, to string, mail Email, sent time.Time) st
 		message.WriteString("Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
 		writeQuotedMail(&message, mail.Text)
 	} else {
-		// 纯文本在前，邮件客户端可选择自己支持的最后一种格式
-		parts := multipart.NewWriter(&message)
-		contentType := mime.FormatMediaType("multipart/alternative", map[string]string{"boundary": parts.Boundary()})
-		message.WriteString(data.StrConcat("Content-Type: ", contentType, "\r\n\r\n"))
-		for _, section := range []struct{ kind, body string }{{"text/plain", mail.Text}, {"text/html", mail.HTML}} {
-			header := textproto.MIMEHeader{}
-			header.Set("Content-Type", data.StrConcat(section.kind, "; charset=UTF-8"))
-			header.Set("Content-Transfer-Encoding", "quoted-printable")
-			part, _ := parts.CreatePart(header)
-			writeQuotedMail(part, section.body)
+		if err := writeMailAlternatives(&message, mail); err != nil {
+			return "", err
 		}
-		_ = parts.Close()
 	}
-	return message.String()
+	return message.String(), nil
 }
 
 // writeQuotedMail 把 UTF-8 正文写入内存中的 MIME 消息

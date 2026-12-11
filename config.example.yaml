@@ -43,7 +43,7 @@ security:
 media:
   directory: "./data/media"
 
-# 可填写 GeoIP2/GeoLite2 City 或 Country 格式的本地 MMDB 路径，留空时页面显示未知地区
+# 可填写 GeoIP2/GeoLite2 City 或 Country 格式的本地 MMDB 路径，留空或查不到时，设备列表会省略地区
 # 部署者自行取得授权数据库，定期替换文件并重启服务
 geolocation:
   database_file: ""

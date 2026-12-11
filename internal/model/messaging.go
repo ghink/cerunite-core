@@ -9,6 +9,9 @@ import (
 	"go.gh.ink/json"
 )
 
+// MaxMailHTMLBytes 限制每种语言的 HTML 正文，包括内嵌图片的 Base64 文本
+const MaxMailHTMLBytes = 2 << 20
+
 // MailTemplate 包含翻译后的验证电子邮件主题和正文
 type MailTemplate struct {
 	// Subject 包含翻译后的电子邮件主题模板

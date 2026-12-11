@@ -18,6 +18,9 @@ func RenderCode(p policy.Settings, locale, purpose, code string) (Email, error) 
 	selected := content.Select(p.CodeMailTemplates, locale, p.DefaultLocale)
 	mail := p.CodeMailTemplates[selected]
 	subject, body := mail.Subject, mail.Body
+	if strings.TrimSpace(body) == "" {
+		body = policy.DefaultCodeMailBody(selected)
+	}
 	purposes := map[string][2]string{
 		"register": {"注册", "registration"},
 		"login":    {"登录", "sign-in"},

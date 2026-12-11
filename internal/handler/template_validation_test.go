@@ -2,6 +2,7 @@ package handler
 
 import (
 	"strings"
+	"testing"
 
 	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
@@ -9,6 +10,37 @@ import (
 	"go.gh.ink/toolbox/data"
 	"go.gh.ink/toolbox/xfmt"
 )
+
+// TestHTMLOnlyTemplatePersistence 核对实例和应用都能写入并完整读回只有 HTML 的大模板
+func TestHTMLOnlyTemplatePersistence(t *testing.T) {
+	base := newBoundaryFixture(t)
+	console := newAdminUserFixture(t, base.app)
+	markup := data.StrConcat("<p>{{code}}</p>", strings.Repeat("A", 1100<<10))
+	templates := map[string]map[string]string{"zh-CN": {"subject": "验证码", "html": markup}}
+	settings := map[string]any{"code_mail_templates": templates}
+	revision := console.call("GET", "/settings", nil, 200)["revision"]
+	console.call("PATCH", "/settings", map[string]any{"expected_revision": revision, "code_mail_templates": templates}, 200)
+	requireStoredMailHTML(t, console.call("GET", "/settings", nil, 200), markup)
+
+	created := console.call("POST", "/clients", map[string]any{"name": "Email design", "kind": "public", "messaging": settings}, 200)
+	path := data.StrConcat("/clients/", created["client_id"].(string))
+	client := console.call("GET", path, nil, 200)
+	requireStoredMailHTML(t, client["messaging"].(map[string]any), markup)
+	updated := data.StrConcat(markup, "<p>第二版</p>")
+	templates["zh-CN"]["html"] = updated
+	console.call("PATCH", path, map[string]any{"expected_revision": client["revision"], "messaging": settings}, 200)
+	client = console.call("GET", path, nil, 200)
+	requireStoredMailHTML(t, client["messaging"].(map[string]any), updated)
+}
+
+// requireStoredMailHTML 检查保存后的正文，避免在失败信息里输出整个模板
+func requireStoredMailHTML(t *testing.T, settings map[string]any, markup string) {
+	t.Helper()
+	template := settings["code_mail_templates"].(map[string]any)["zh-CN"].(map[string]any)
+	if template["html"] != markup || template["body"] != "" {
+		t.Fatal("stored mail template changed")
+	}
+}
 
 // mailTemplateValidationCases 使用一种有效的独立默认语言来验证每个电子邮件字段
 func mailTemplateValidationCases() []fieldValidationCase {
@@ -37,13 +69,14 @@ func mailTemplateValidationCases() []fieldValidationCase {
 			4000,
 		},
 
+		{"empty-bodies", "body", model.MailTemplate{Subject: "Code", HTML: "   "}, apperrors.ErrFieldCodeRequired, 0, 0},
 		{"missing-code", "body", model.MailTemplate{Subject: "Verification", Body: "private-rejected-value"}, apperrors.ErrFieldCodeRequired, 0, 0},
 
 		{"html-code", "html", model.MailTemplate{Subject: "Verification", Body: "{{code}}", HTML: "<p>missing</p>"}, apperrors.ErrFieldCodeRequired, 0, 0},
 		{"html-variable", "html", model.MailTemplate{Subject: "Verification", Body: "{{code}}", HTML: "<p>{{code}} {{unknown}}</p>"},
 			apperrors.ErrTemplateVariableInvalid, 0, 0},
-		{"html-size", "html", model.MailTemplate{Subject: "Verification", Body: "{{code}}", HTML: strings.Repeat("x", 64*1024+1)},
-			apperrors.ErrFieldTextLength, 0, 64 * 1024},
+		{"html-size", "html", model.MailTemplate{Subject: "Verification", Body: "{{code}}", HTML: strings.Repeat("x", model.MaxMailHTMLBytes+1)},
+			apperrors.ErrFieldTextLength, 0, model.MaxMailHTMLBytes},
 
 		{"subject-variable", "subject", model.MailTemplate{Subject: "{{private_secret}}", Body: "{{code}}"}, apperrors.ErrTemplateVariableInvalid, 0, 0},
 

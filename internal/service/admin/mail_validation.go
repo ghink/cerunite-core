@@ -45,7 +45,8 @@ func validateMailTemplate(template model.MailTemplate, field string) error {
 		return apperrors.WithFieldByteRange(apperrors.ErrFieldTextLength, data.StrConcat(field, ".body"), 0, 4000)
 	}
 
-	if !strings.Contains(template.Body, "{{code}}") {
+	hasHTML := strings.TrimSpace(template.HTML) != ""
+	if (!hasHTML || strings.TrimSpace(template.Body) != "") && !strings.Contains(template.Body, "{{code}}") {
 		return apperrors.WithField(apperrors.ErrFieldCodeRequired, data.StrConcat(field, ".body"))
 	}
 
@@ -62,11 +63,11 @@ func validateMailTemplate(template model.MailTemplate, field string) error {
 		}
 	}
 
-	if template.HTML != "" {
-		htmlField := data.StrConcat(field, ".html")
-		if len(template.HTML) > 64*1024 {
-			return apperrors.WithFieldByteRange(apperrors.ErrFieldTextLength, htmlField, 0, 64*1024)
-		}
+	htmlField := data.StrConcat(field, ".html")
+	if len(template.HTML) > model.MaxMailHTMLBytes {
+		return apperrors.WithFieldByteRange(apperrors.ErrFieldTextLength, htmlField, 0, model.MaxMailHTMLBytes)
+	}
+	if hasHTML {
 		if !strings.Contains(template.HTML, "{{code}}") {
 			return apperrors.WithField(apperrors.ErrFieldCodeRequired, htmlField)
 		}

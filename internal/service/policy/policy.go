@@ -16,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
+	"git.ghink.net/ghink/cerunite-core/internal/pkg/i18n"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/i18n/content"
 	"go.gh.ink/json"
 
@@ -108,6 +109,12 @@ type Settings struct {
 	PrivacyURL string `json:"privacy_url"`
 }
 
+// DefaultCodeMailBody 为未单独编写纯文本的验证码邮件提供可独立阅读的正文
+func DefaultCodeMailBody(locale string) string {
+	return i18n.Text(locale, "你的 {{brand}} 验证码是：{{code}}。有效期 {{minutes}} 分钟。若非本人操作，请忽略。",
+		"Your {{brand}} {{purpose}} code is {{code}}. It expires in {{minutes}} minutes. If you did not request this, ignore this message.")
+}
+
 // Defaults 返回默认的身份设置
 func Defaults() Settings {
 	return Settings{
@@ -117,11 +124,11 @@ func Defaults() Settings {
 		CodeMailTemplates: map[string]model.MailTemplate{
 			"zh-CN": {
 				Subject: "{{brand}} 验证码",
-				Body:    "你的 {{brand}} 验证码是：{{code}}。有效期 {{minutes}} 分钟。若非本人操作，请忽略。",
+				Body:    DefaultCodeMailBody("zh-CN"),
 			},
 			"en": {
 				Subject: "{{brand}} verification code",
-				Body:    "Your {{brand}} {{purpose}} code is {{code}}. It expires in {{minutes}} minutes. If you did not request this, ignore this message.",
+				Body:    DefaultCodeMailBody("en"),
 			},
 		},
 
