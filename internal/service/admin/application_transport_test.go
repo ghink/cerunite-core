@@ -21,7 +21,8 @@ func fixtureCreateClient(c fiber.Ctx) error {
 
 // sendCreatedApplication 创建注册并渲染生成的应用程序
 func sendCreatedApplication(c fiber.Ctx, req ApplicationInput) error {
-	created, err := CreateApplication(c.Context(), database.E, applicationAuthority(c), req, config.Get().Development)
+	ctx := c.Context()
+	created, err := CreateApplication(ctx, database.ForContext(ctx), applicationAuthority(c), req, config.Get().Development)
 	if err != nil {
 		return applicationFailure(c, err)
 	}
@@ -39,7 +40,8 @@ func fixtureUpdateClient(c fiber.Ctx) error {
 
 // sendUpdatedApplication 执行注册变更并呈现更新后的应用
 func sendUpdatedApplication(c fiber.Ctx, req ApplicationInput) error {
-	updated, err := UpdateApplication(c.Context(), database.E, applicationAuthority(c), c.Params("id"), req, config.Get().Development)
+	ctx := c.Context()
+	updated, err := UpdateApplication(ctx, database.ForContext(ctx), applicationAuthority(c), c.Params("id"), req, config.Get().Development)
 	if err != nil {
 		return applicationFailure(c, err)
 	}
@@ -48,7 +50,8 @@ func sendUpdatedApplication(c fiber.Ctx, req ApplicationInput) error {
 
 // fixtureRotateSecret 替换应用的客户端密钥
 func fixtureRotateSecret(c fiber.Ctx) error {
-	secret, err := RotateApplicationSecret(c.Context(), database.E, applicationAuthority(c), c.Params("id"))
+	ctx := c.Context()
+	secret, err := RotateApplicationSecret(ctx, database.ForContext(ctx), applicationAuthority(c), c.Params("id"))
 	if err != nil {
 		return applicationFailure(c, err)
 	}
@@ -57,7 +60,8 @@ func fixtureRotateSecret(c fiber.Ctx) error {
 
 // fixtureDeleteClient 删除一个应用并撤销其授权
 func fixtureDeleteClient(c fiber.Ctx) error {
-	if err := DeleteApplication(c.Context(), database.E, applicationAuthority(c), c.Params("id")); err != nil {
+	ctx := c.Context()
+	if err := DeleteApplication(ctx, database.ForContext(ctx), applicationAuthority(c), c.Params("id")); err != nil {
 		return applicationFailure(c, err)
 	}
 	return c.JSON(fiber.Map{"ok": true})

@@ -1,25 +1,21 @@
 package admin
 
 import (
-	"database/sql"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
-	"git.ghink.net/ghink/cerunite-core/internal/service/auth"
-	browsertransport "git.ghink.net/ghink/cerunite-core/internal/transport/browser"
-
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
 	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
-
+	"git.ghink.net/ghink/cerunite-core/internal/service/auth"
 	"git.ghink.net/ghink/cerunite-core/internal/testutil"
-	"git.ghink.net/ghink/cerunite-core/internal/testutil/testenv"
+	browsertransport "git.ghink.net/ghink/cerunite-core/internal/transport/browser"
 
 	"github.com/gofiber/fiber/v3"
 	"go.gh.ink/toolbox/data"
@@ -43,53 +39,10 @@ type clientAdminFixture struct {
 	accountRaw   string
 }
 
-// clientAdminDatabase 为管理请求准备一个独立的迁移后的数据库
-func clientAdminDatabase(t *testing.T) *xorm.Engine {
-	t.Helper()
-	dsn := os.Getenv("CERUNITE_TEST_POSTGRES")
-	if dsn == "" {
-		testenv.Unavailable(t, "set CERUNITE_TEST_POSTGRES for PostgreSQL integration tests")
-	}
-	admin, err := sql.Open("postgres", dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { admin.Close() })
-
-	// 创建一个临时模式并保留清理顺序
-	schema := data.StrConcat("cerunite_admin_", security.UID())
-	if _, err := admin.Exec(data.StrConcat("CREATE SCHEMA ", schema)); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if _, err := admin.Exec(data.StrConcat("DROP SCHEMA ", schema, " CASCADE")); err != nil {
-			t.Error(err)
-		}
-	})
-
-	separator := "?"
-	if strings.Contains(dsn, "?") {
-		separator = "&"
-	}
-	engine, err := database.Open(data.StrConcat(dsn, separator, "search_path=", schema, "&timezone=UTC"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	engine.SetTZDatabase(time.UTC)
-	engine.SetTZLocation(time.UTC)
-	t.Cleanup(func() { engine.Close() })
-	database.E = engine
-	t.Cleanup(func() { database.E = nil })
-	if err := database.Migrate(engine); err != nil {
-		t.Fatal(err)
-	}
-	return engine
-}
-
 // newClientAdminFixture 创建操作者和经过身份验证的客户端管理路由
 func newClientAdminFixture(t *testing.T) *clientAdminFixture {
 	t.Helper()
-	engine := clientAdminDatabase(t)
+	engine := testutil.PostgreSQL(t)
 	email := "client-admin@example.test"
 	actor := &model.User{ID: security.UUID(), UID: security.UID(), Email: &email, Admin: true}
 	accountRaw := security.Token()
@@ -109,11 +62,22 @@ func newClientAdminFixture(t *testing.T) *clientAdminFixture {
 	}
 
 	app := testutil.App()
-	app.Post("/clients", func(c fiber.Ctx) error {
+	app.Use(func(c fiber.Ctx) error {
+		ctx, cancel := context.WithTimeout(database.WithEngine(c.Context(), engine), 30*time.Second)
+		defer cancel()
+		c.SetContext(ctx)
 		browsertransport.BindAuthority(c, adminSession, actor)
-		return fixtureCreateClient(c)
+		return c.Next()
 	})
+	app.Post("/clients", fixtureCreateClient)
+	app.Patch("/clients/:id", fixtureUpdateClient)
+	app.Delete("/clients/:id", fixtureDeleteClient)
 	return &clientAdminFixture{engine: engine, app: app, actor: actor, adminSession: adminSession, accountRaw: accountRaw}
+}
+
+// request 等待处理函数退出后再返回，避免清理数据库时仍有请求在运行
+func (f *clientAdminFixture) request(req *http.Request) (*http.Response, error) {
+	return f.app.Test(req, fiber.TestConfig{Timeout: 0})
 }
 
 // createDisabled 验证禁用应用创建和初始注销元数据
@@ -128,7 +92,7 @@ func (f *clientAdminFixture) createDisabled(t *testing.T) model.Client {
 	req := httptest.NewRequest("POST", "/clients", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(&http.Cookie{Name: auth.CookieName("account"), Value: f.accountRaw})
-	resp, err := f.app.Test(req)
+	resp, err := f.request(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +129,7 @@ func (f *clientAdminFixture) patch(t *testing.T, clientID, extra string) {
 	r := httptest.NewRequest("PATCH", data.StrConcat("/clients/", clientID), strings.NewReader(body))
 	r.Header.Set("Content-Type", "application/json")
 	r.AddCookie(&http.Cookie{Name: auth.CookieName("account"), Value: f.accountRaw})
-	res, err := f.app.Test(r)
+	res, err := f.request(r)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,10 +151,6 @@ func (f *clientAdminFixture) verifyLogoutUpdates(t *testing.T, stored model.Clie
 	if _, err := engine.Exec(insert, sid, "test-subject", security.Token(), stored.ID, stored.BackchannelLogoutURI); err != nil {
 		t.Fatal(err)
 	}
-	f.app.Patch("/clients/:id", func(c fiber.Ctx) error {
-		browsertransport.BindAuthority(c, f.adminSession, f.actor)
-		return fixtureUpdateClient(c)
-	})
 
 	// 检查已更改的回传通道端点与排队中的快照是否一致
 	f.patch(t, stored.ID, `,"backchannel_logout_uri":"https://app.example.com/new-logout","backchannel_logout_session_required":false`)
@@ -243,10 +203,6 @@ func (f *clientAdminFixture) verifyDynamicReadOnly(t *testing.T) {
 	if _, err := f.engine.Insert(dynamic); err != nil {
 		t.Fatal(err)
 	}
-	f.app.Delete("/clients/:id", func(c fiber.Ctx) error {
-		browsertransport.BindAuthority(c, f.adminSession, f.actor)
-		return fixtureDeleteClient(c)
-	})
 
 	for _, method := range []string{"PATCH", "DELETE"} {
 		r := httptest.NewRequest(
@@ -256,7 +212,7 @@ func (f *clientAdminFixture) verifyDynamicReadOnly(t *testing.T) {
 		)
 		r.Header.Set("Content-Type", "application/json")
 		r.AddCookie(&http.Cookie{Name: auth.CookieName("account"), Value: f.accountRaw})
-		resp, err := f.app.Test(r)
+		resp, err := f.request(r)
 		if err != nil {
 			t.Fatal(err)
 		}

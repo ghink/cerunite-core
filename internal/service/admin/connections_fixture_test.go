@@ -198,6 +198,7 @@ func (fixture *platformFixture) registerRoutes(t *testing.T) {
 	var firstRequest sync.Once
 	remoteIP := ""
 	fixture.app.Use(func(c fiber.Ctx) error {
+		c.SetContext(database.WithEngine(c.Context(), fixture.engine))
 		firstRequest.Do(func() {
 			remoteIP = c.IP()
 			clearPlatformFixtureLimits(remoteIP)

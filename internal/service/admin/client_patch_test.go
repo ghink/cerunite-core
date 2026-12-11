@@ -2,19 +2,18 @@ package admin
 
 import (
 	"encoding/json"
-
-	"git.ghink.net/ghink/cerunite-core/internal/model"
-	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
-	"git.ghink.net/ghink/cerunite-core/internal/service/auth"
-	browsertransport "git.ghink.net/ghink/cerunite-core/internal/transport/browser"
-
 	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
-	"github.com/gofiber/fiber/v3"
+	"git.ghink.net/ghink/cerunite-core/internal/model"
+	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
+	"git.ghink.net/ghink/cerunite-core/internal/service/auth"
+
 	"go.gh.ink/toolbox/data"
 )
 
@@ -24,7 +23,7 @@ func (f *clientAdminFixture) patchBody(t *testing.T, id, body string, status int
 	req := httptest.NewRequest("PATCH", data.StrConcat("/clients/", id), strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(&http.Cookie{Name: auth.CookieName("account"), Value: f.accountRaw})
-	response, err := f.app.Test(req)
+	response, err := f.request(req)
 
 	if err != nil {
 		t.Fatal(err)
@@ -37,13 +36,9 @@ func (f *clientAdminFixture) patchBody(t *testing.T, id, body string, status int
 	}
 }
 
-// patchClient 使用令牌策略创建应用，并为其配置经过身份验证的更新路由
+// patchClient 创建带有授权策略的应用，供后续请求更新
 func (f *clientAdminFixture) patchClient(t *testing.T) model.Client {
 	t.Helper()
-	f.app.Patch("/clients/:id", func(c fiber.Ctx) error {
-		browsertransport.BindAuthority(c, f.adminSession, f.actor)
-		return fixtureUpdateClient(c)
-	})
 	client := model.Client{ID: security.Token(), Name: "Patch fixture", Kind: "public", Disabled: true,
 		Redirects: []string{"https://app.example.com/callback"}, LogoutRedirects: []string{"https://app.example.com/bye"},
 		BackchannelLogoutURI: "https://app.example.com/logout", AllowDeviceAuthorisation: true, AllowImpersonation: true}
@@ -65,6 +60,32 @@ func (f *clientAdminFixture) readClient(t *testing.T, id string) model.Client {
 	}
 
 	return result
+}
+
+// TestClientPatchWaitsForDatabase 验证更新请求能等到数据库连接可用并提交修改
+func TestClientPatchWaitsForDatabase(t *testing.T) {
+	f := newClientAdminFixture(t)
+	client := f.patchClient(t)
+	pool := f.engine.DB().DB
+	pool.SetMaxOpenConns(1)
+	conn, err := pool.Conn(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// 占用唯一连接超过 Fiber 默认的一秒超时，让请求在取得连接后继续执行
+	released := make(chan error, 1)
+	time.AfterFunc(1500*time.Millisecond, func() { released <- conn.Close() })
+	t.Cleanup(func() {
+		if err := <-released; err != nil {
+			t.Error(err)
+		}
+	})
+
+	f.patchBody(t, client.ID, `{"name":"Delayed update"}`, http.StatusOK)
+	if saved := f.readClient(t, client.ID); saved.Name != "Delayed update" || saved.Revision != client.Revision+1 {
+		t.Fatalf("delayed patch saved name %q and revision %d", saved.Name, saved.Revision)
+	}
 }
 
 // TestClientPatchRevision 保护从相同保存的配置中编辑的回调
@@ -117,11 +138,10 @@ func TestClientPatchPreservesOmittedFields(t *testing.T) {
 // TestPublicClientPersistsEmptyCallbacks 验证省略的回调列表是否保持数组形态
 func TestPublicClientPersistsEmptyCallbacks(t *testing.T) {
 	f := newClientAdminFixture(t)
-	f.patchClient(t)
 	req := httptest.NewRequest("POST", "/clients", strings.NewReader(`{"name":"No callbacks","kind":"public"}`))
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(&http.Cookie{Name: auth.CookieName("account"), Value: f.accountRaw})
-	response, err := f.app.Test(req)
+	response, err := f.request(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -299,33 +319,33 @@ func TestClientPatchSecurityFieldsRevokeGrants(t *testing.T) {
 func TestConcurrentClientPatchesPreserveIndependentFields(t *testing.T) {
 	f := newClientAdminFixture(t)
 	client := f.patchClient(t)
-	statuses := make(chan int, 2)
+	var requests sync.WaitGroup
 	start := make(chan struct{})
 
 	for _, body := range []string{`{"name":"Concurrent name"}`, `{"description":"Concurrent description"}`} {
 		req := httptest.NewRequest("PATCH", data.StrConcat("/clients/", client.ID), strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.AddCookie(&http.Cookie{Name: auth.CookieName("account"), Value: f.accountRaw})
-		go func() {
+		requests.Go(func() {
 			<-start
-			response, err := f.app.Test(req)
+			response, err := f.request(req)
 
 			if err != nil {
-				statuses <- 0
+				t.Error(err)
 				return
 			}
 
 			response.Body.Close()
-			statuses <- response.StatusCode
-		}()
+			if response.StatusCode != http.StatusOK {
+				t.Errorf("concurrent application patch returned %d", response.StatusCode)
+			}
+		})
 	}
 
 	close(start)
-
-	for range 2 {
-		if status := <-statuses; status != 200 {
-			t.Fatal("concurrent application patch rejected", status)
-		}
+	requests.Wait()
+	if t.Failed() {
+		return
 	}
 
 	after := f.readClient(t, client.ID)
