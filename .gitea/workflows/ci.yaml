@@ -6,6 +6,7 @@ on:
 permissions:
   contents: read
 env:
+  RUNNER_MIRROR: http://mirrors.98e-1.net
   GOPROXY: https://goproxy.cn,direct
 concurrency:
   group: core-${{ gitea.ref }}
@@ -43,7 +44,15 @@ jobs:
         shell: sh
         working-directory: .
         run: |
-          apt-get update
+          # 只替换 Debian 默认源的地址，保留套件、组件和签名密钥
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            [ -f "$source" ] || continue
+            sed -E -i \
+              -e "s|https?://deb\.debian\.org/debian|${RUNNER_MIRROR}/debian|g" \
+              -e "s#https?://security\.debian\.org(/debian-security)?/?([[:space:]]|$)#${RUNNER_MIRROR}/debian-security\2#g" \
+              "$source"
+          done
+          apt-get -o Acquire::Retries=2 -o APT::Update::Error-Mode=any update
           apt-get install -y --no-install-recommends bash ca-certificates curl gcc git libc6-dev python3
       - uses: actions/checkout@v4
         with:
@@ -95,7 +104,7 @@ jobs:
           # 在任务临时目录校验并解压工具链，再把路径传给后续步骤
           dest=$(mktemp -d "${RUNNER_TEMP:-/tmp}/cerunite-go.XXXXXX")
           cd "$dest"
-          curl -fsSL --retry 3 -o "$archive" "http://mirrors.98e-1.net/golang/$archive"
+          curl -fsSL --retry 3 -o "$archive" "${RUNNER_MIRROR}/golang/$archive"
           sha256sum --check --ignore-missing "$checksums"
           tar -xzf "$archive"
           rm "$archive"
