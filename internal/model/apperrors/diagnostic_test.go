@@ -52,13 +52,13 @@ func TestDiagnosticMergesContextAndRedactsCauses(t *testing.T) {
 	}
 }
 
-// equivalentCause 在保留不同的根本原因的情况下宣传哨兵错误
+// equivalentCause 模拟能匹配特定哨兵并保留底层原因的错误
 type equivalentCause struct{ error }
 
-// Is 识别输入流的提前结束
-func (equivalentCause) Is(target error) bool { return errors.Is(io.ErrUnexpectedEOF, target) }
+// Is 将当前错误与 io.ErrUnexpectedEOF 哨兵匹配
+func (equivalentCause) Is(target error) bool { return target == io.ErrUnexpectedEOF }
 
-// Unwrap 为单独的故障诊断条目揭示潜在的故障
+// Unwrap 返回底层错误，供诊断代码单独记录
 func (e equivalentCause) Unwrap() error { return e.error }
 
 // TestDiagnosticMatchesEachCauseOnce 验证等效的哨兵及其子节点保持不同的原因

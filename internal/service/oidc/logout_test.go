@@ -241,7 +241,7 @@ func (fixture *logoutFixture) serveDelivery(t *testing.T, r *http.Request) (*htt
 		t.Fatal("wrong form", e)
 	}
 
-	signed, e := jose.ParseSigned(form.Get("logout_token"), []jose.SignatureAlgorithm{jose.RS256})
+	signed, e := jose.ParseSignedCompact(form.Get("logout_token"), []jose.SignatureAlgorithm{jose.RS256})
 
 	if e != nil {
 		t.Fatal(e)
