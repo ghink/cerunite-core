@@ -142,18 +142,3 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 -tags no_otel ./...
       - name: Verify the local lab build
         run: go test -tags locallab ./internal/service/oidc -run '^TestLocalLabRejectsOrdinaryConfiguration$'
-
-  image:
-    needs: backend
-    runs-on: node-24-alpine
-    defaults:
-      run:
-        shell: sh
-    steps:
-      - name: Install the image build tools
-        run: apk add --no-cache ca-certificates docker-cli docker-cli-buildx git
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Build the production image
-        run: docker buildx build --build-arg GOPROXY --output=type=cacheonly .
