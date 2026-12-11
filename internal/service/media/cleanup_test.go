@@ -5,7 +5,6 @@ import (
 	"database/sql/driver"
 	"errors"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -125,11 +124,7 @@ func TestCleanupBackoffGrowsToItsCapAndEndsAfterRepair(t *testing.T) {
 	fixture := newLifecycleFixture(t)
 	record := fixture.localConnector()
 	asset := fixture.retiredAsset(record, 60, true)
-	directory := filepath.Join(fixture.directory, record.ID)
-	if err := os.Chmod(directory, 0500); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.Chmod(directory, 0700) })
+	restoreStorage := fixture.detachStorage()
 	due := func() {
 		t.Helper()
 		if _, err := fixture.engine.Exec("UPDATE media_assets SET next_cleanup_at=now()-interval '1 second' WHERE id=?", asset.ID); err != nil {
@@ -141,7 +136,8 @@ func TestCleanupBackoffGrowsToItsCapAndEndsAfterRepair(t *testing.T) {
 	for attempt, minutes := range []float64{15, 30, 60, 120, 240, 480, 960, 1440, 1440} {
 		due()
 		var failure *os.PathError
-		if err := Cleanup(context.Background()); !errors.As(err, &failure) || !errors.Is(err, apperrors.ErrAvatarStorageUnavailable) {
+		err := Cleanup(context.Background())
+		if !errors.Is(err, apperrors.ErrAvatarStorageUnavailable) || !errors.As(err, &failure) || !errors.Is(err, os.ErrNotExist) {
 			t.Fatal("filesystem failure was not reported with its cause", err)
 		}
 		attempts, delay, found := fixture.attempts(asset.ID)
@@ -151,8 +147,9 @@ func TestCleanupBackoffGrowsToItsCapAndEndsAfterRepair(t *testing.T) {
 	}
 
 	// 当存储支持删除时，移除该对象及其记录
-	if err := os.Chmod(directory, 0700); err != nil {
-		t.Fatal(err)
+	restoreStorage()
+	if !fixture.stored(asset) {
+		t.Fatal("the retired object is missing from the restored storage")
 	}
 	due()
 	if err := Cleanup(context.Background()); err != nil {

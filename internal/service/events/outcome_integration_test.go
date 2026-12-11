@@ -21,6 +21,7 @@ import (
 	"git.ghink.net/ghink/cerunite-core/internal/infra/config"
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
 	"git.ghink.net/ghink/cerunite-core/internal/model"
+	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"git.ghink.net/ghink/cerunite-core/internal/service/connector"
 	"git.ghink.net/ghink/cerunite-core/internal/service/policy"
@@ -240,7 +241,7 @@ func TestDisabledSenderFailsQueuedMailWithoutRetry(t *testing.T) {
 	}
 
 	if err := DrainMessages(context.Background()); err != nil {
-		t.Fatal(err)
+		t.Fatalf("draining queued mail for a disabled sender: %+v", apperrors.Describe(err))
 	}
 	if state, attempts, result := jobOutcome(t, engine, event); state != "failed" || attempts != 1 || result != "rejected" {
 		t.Fatal("mail for a disabled sender was kept for another attempt", state, attempts, result)

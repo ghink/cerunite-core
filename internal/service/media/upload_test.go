@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"net/http/httptest"
-	"os"
 	"testing"
 	"time"
 
@@ -52,10 +51,7 @@ func unlocked(*xorm.Session) error { return nil }
 func TestFailedUploadsReleaseTheirReservations(t *testing.T) {
 	fixture := newLifecycleFixture(t)
 	record := fixture.localConnector()
-	if err := os.Chmod(fixture.directory, 0500); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.Chmod(fixture.directory, 0700) })
+	restoreStorage := fixture.detachStorage()
 
 	// 允许失败的转移次数超过当前限制
 	for attempt := range pendingUploadLimit + 2 {
@@ -71,9 +67,7 @@ func TestFailedUploadsReleaseTheirReservations(t *testing.T) {
 	}
 
 	// 在存储功能恢复后立即接受上传请求
-	if err := os.Chmod(fixture.directory, 0700); err != nil {
-		t.Fatal(err)
-	}
+	restoreStorage()
 	if status := fixture.uploadAttempt(unlocked); status != 200 {
 		t.Fatal("upload after the storage recovered was refused", status)
 	}

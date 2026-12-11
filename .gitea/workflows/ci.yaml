@@ -49,6 +49,27 @@ jobs:
         with:
           path: cerunite-core
           persist-credentials: false
+      # cspell:ignore getpeername
+      - name: Check and cache the integration service addresses
+        run: |
+          python3 - <<'PY'
+          import socket
+          import time
+
+          # 从作业容器确认两个服务可连接，后续测试按本次作业的地址建连
+          for host, port in (("postgres", 5432), ("redis", 6379)):
+              for attempt in range(5):
+                  try:
+                      with socket.create_connection((host, port), timeout=3) as service:
+                          address = service.getpeername()[0]
+                      break
+                  except OSError as error:
+                      if attempt == 4:
+                          raise SystemExit(f"Cannot connect to {host}:{port}: {error}")
+                      time.sleep(1)
+              with open("/etc/hosts", "a", encoding="ascii") as hosts:
+                  print(address, host, file=hosts)
+          PY
       # cspell:ignore GOPROXY GOTOOLCHAIN dpkg esac mktemp
       - name: Install Go from the runner mirror
         shell: sh
@@ -111,9 +132,10 @@ jobs:
           CERUNITE_CORE_ROOT: ../cerunite-core
         run: npm run check:contract
       - run: go vet ./...
-      - run: go test -race ./...
+      # 多个测试包共用同一个 PostgreSQL 实例，两轮竞态测试都限制包并发数
+      - run: go test -p 4 -race ./...
       - run: go vet -tags no_otel ./...
-      - run: go test -race -tags no_otel ./...
+      - run: go test -p 4 -race -tags no_otel ./...
       - name: Check static analysis and reachable dependency advisories
         run: |
           go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...

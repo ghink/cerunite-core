@@ -77,6 +77,21 @@ func (f *lifecycleFixture) localConnector() connector.Record {
 	return testutil.Connector(f.t, "local", map[string]any{}, map[string]string{})
 }
 
+// detachStorage 暂时移走媒体根目录，返回恢复原目录及其文件的操作
+func (f *lifecycleFixture) detachStorage() func() {
+	f.t.Helper()
+	offline := filepath.Join(f.t.TempDir(), "media")
+	if err := os.Rename(f.directory, offline); err != nil {
+		f.t.Fatal(err)
+	}
+	return func() {
+		f.t.Helper()
+		if err := os.Rename(offline, f.directory); err != nil {
+			f.t.Fatal(err)
+		}
+	}
+}
+
 // unreadableConnector 插入一个禁用的本地连接器，其存储的凭据无法解密
 func (f *lifecycleFixture) unreadableConnector() connector.Record {
 	f.t.Helper()
