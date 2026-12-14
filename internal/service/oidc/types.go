@@ -17,47 +17,47 @@ import (
 // Request 存储授权请求及其验证后的浏览器或原生权限
 type Request struct {
 	// Proof 保留此授权的权威验证因素
-	Proof model.AuthenticationProof
+	Proof model.AuthenticationProof `json:"proof"`
 	// 支持机构保留原始支持修订版本，并设定严格的截止日期
 	SupportAuthority
 	// MetadataVersion 将权限绑定到发现的应用元数据版本
-	MetadataVersion int64
+	MetadataVersion int64 `json:"metadata_version"`
 	// MetadataPolicyVersion 将权限绑定到发现的应用策略修订版本
-	MetadataPolicyVersion int64
+	MetadataPolicyVersion int64 `json:"metadata_policy_version"`
 	// LogoutSessionID 标识关联的依赖方注销会话
-	LogoutSessionID string
+	LogoutSessionID string `json:"logout_session_id"`
 	// NativeConnectionID 标识源原生平台连接
-	NativeConnectionID string
+	NativeConnectionID string `json:"native_connection_id"`
 	// NativeEpoch 将本地权限绑定到捕获的连接版本
-	NativeEpoch int64
+	NativeEpoch int64 `json:"native_epoch"`
 	// NativeIdentityID 标识链接的平台身份
-	NativeIdentityID string
+	NativeIdentityID string `json:"native_identity_id"`
 	// RequireMFA 该应用需要另一个验证因素才能进行认证
-	RequireMFA bool
+	RequireMFA bool `json:"require_mfa"`
 	// MaxSessionAgeSeconds 限制接受的认证证据的年龄
-	MaxSessionAgeSeconds int
+	MaxSessionAgeSeconds int `json:"max_session_age_seconds"`
 	// ID 标识存储的记录
-	ID string
+	ID string `json:"id"`
 	// Auth 存储经过验证的协议授权请求
-	Auth protocol.AuthRequest
+	Auth protocol.AuthRequest `json:"auth"`
 	// ExpectedSubject 记录由验证后的身份令牌提示所需的账号信息
-	ExpectedSubject string
+	ExpectedSubject string `json:"expected_subject"`
 	// Subject 通过其公共标识符识别已认证的账号
-	Subject string
+	Subject string `json:"subject"`
 	// AuthTime 记录身份验证凭证建立的时间
-	AuthTime time.Time
+	AuthTime time.Time `json:"auth_time"`
 	// AMR 列出已建立的认证方法
-	AMR []string
+	AMR []string `json:"amr"`
 	// Complete 记录授权交互是否完成
-	Complete bool
+	Complete bool `json:"complete"`
 	// Denied 记录浏览器是否拒绝了授权
-	Denied bool
+	Denied bool `json:"denied"`
 	// Binding 将请求绑定到其浏览器交互凭证
-	Binding string
+	Binding string `json:"binding"`
 	// CreatedAt 记录资源创建的时间
-	CreatedAt time.Time
+	CreatedAt time.Time `json:"created_at"`
 	// SessionID 标识源已认证的会话
-	SessionID  string
+	SessionID  string `json:"session_id"`
 	codeHash   string
 	codeFamily string
 	codeReplay bool
@@ -124,49 +124,49 @@ func (r *Request) Done() bool { return r.Complete && r.matchesSubject(r.Subject)
 // TokenData 存储与已颁发的令牌绑定的源授权和身份验证凭证
 type TokenData struct {
 	// Proof 独立于协议显示引用，保留已验证的因素
-	Proof model.AuthenticationProof
+	Proof model.AuthenticationProof `json:"proof"`
 	// 支持机构保留原始支持修订版本，并设定严格的截止日期
 	SupportAuthority
 	// MetadataVersion 将权限绑定到发现的应用元数据版本
-	MetadataVersion int64
+	MetadataVersion int64 `json:"metadata_version"`
 	// MetadataPolicyVersion 将权限绑定到发现的应用策略修订版本
-	MetadataPolicyVersion int64
+	MetadataPolicyVersion int64 `json:"metadata_policy_version"`
 	// DeviceAuthorisationID 标识设备凭据来源的设备授权
-	DeviceAuthorisationID string `json:"DeviceAuthorizationID"`
+	DeviceAuthorisationID string `json:"device_authorization_id"`
 	// ImpersonationID 标识源支持访问票据
-	ImpersonationID string
+	ImpersonationID string `json:"impersonation_id"`
 	// ActorUID 通过支持访问来识别管理员
-	ActorUID string
+	ActorUID string `json:"actor_uid"`
 	// LogoutSessionID 标识关联的依赖方注销会话
-	LogoutSessionID string
+	LogoutSessionID string `json:"logout_session_id"`
 	// NativeConnectionID 标识源原生平台连接
-	NativeConnectionID string
+	NativeConnectionID string `json:"native_connection_id"`
 	// NativeEpoch 将本地权限绑定到捕获的连接版本
-	NativeEpoch int64
+	NativeEpoch int64 `json:"native_epoch"`
 	// NativeIdentityID 标识链接的平台身份
-	NativeIdentityID string
+	NativeIdentityID string `json:"native_identity_id"`
 	// AccessTokenSeconds 指定访问令牌的有效期，单位为秒
-	AccessTokenSeconds int
+	AccessTokenSeconds int `json:"access_token_seconds"`
 	// Subject 通过其公共标识符识别已认证的账号
-	Subject string
+	Subject string `json:"subject"`
 	// ClientID 标识 Cerunite 应用
-	ClientID string
+	ClientID string `json:"client_id"`
 	// RedirectURI 存储与授权绑定的已注册回调
-	RedirectURI string
+	RedirectURI string `json:"redirect_uri"`
 	// Scopes 保留原始的刷新权限或已保存的访问令牌作用域
-	Scopes []string
+	Scopes []string `json:"scopes"`
 	// AMR 列出已建立的认证方法
-	AMR []string
+	AMR []string `json:"amr"`
 	// AuthTime 记录身份验证凭证建立的时间
-	AuthTime time.Time
+	AuthTime time.Time `json:"auth_time"`
 	// IssuedAt 记录授权证据发放的时间
-	IssuedAt time.Time
+	IssuedAt time.Time `json:"issued_at"`
 	// Family 标识用于轮换和重放撤销的刷新系列
-	Family string
+	Family string `json:"family"`
 	// SessionID 标识源已认证的会话
-	SessionID string
+	SessionID string `json:"session_id"`
 	// AbsoluteExpiry 独立于单个令牌的生命周期来授权
-	AbsoluteExpiry time.Time
+	AbsoluteExpiry time.Time `json:"absolute_expiry"`
 	currentScopes  []string
 	codeExchange   bool
 }

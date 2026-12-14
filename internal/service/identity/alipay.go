@@ -121,11 +121,11 @@ func (p *AlipayPlatform) verify(raw []byte, signature string) bool {
 // AlipayGrant 包含委托的支付宝授权和授予的应用标识符
 type AlipayGrant struct {
 	// AppID 标识授予委托的应用
-	AppID string
+	AppID string `json:"app_id"`
 	// Token 授权代表委托应用程序进行调用
-	Token string
+	Token string `json:"token"`
 	// RefreshToken 更新委托的授权
-	RefreshToken string
+	RefreshToken string `json:"refresh_token"`
 }
 
 // ExchangeAuthorisationCode 用支付宝授权码换取授权信息

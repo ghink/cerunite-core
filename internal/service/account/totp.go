@@ -18,7 +18,10 @@ import (
 )
 
 // enrolment 存储待处理的 TOTP 注册状态
-type enrolment struct{ Secret, SessionID string }
+type enrolment struct {
+	Secret    string `json:"secret"`
+	SessionID string `json:"session_id"`
+}
 
 // BeginTOTP 准备一个与会话绑定的 TOTP 密钥及其授权 URI
 func BeginTOTP(ctx context.Context, a Authority) (string, string, error) {
@@ -93,7 +96,8 @@ func ConfirmTOTP(ctx context.Context, req authsvc.BrowserAuthentication, a Autho
 // verifyTOTPEnrolment 验证与会话绑定的代码，并保留未改变的注册证据
 func verifyTOTPEnrolment(ctx context.Context, userID, sessionID, code string) (enrolment, int64, error) {
 	var pending enrolment
-	if err := cache.Get(ctx, "totp-enrol", userID, &pending); err != nil {
+	snapshot, err := cache.GetSnapshot(ctx, "totp-enrol", userID, &pending)
+	if err != nil {
 		return enrolment{}, 0, authsvc.SessionFailure(err, apperrors.ErrTOTPEnrolmentExpired, "account.verify_totp_enrolment")
 	}
 	if pending.SessionID != sessionID {
@@ -109,7 +113,7 @@ func verifyTOTPEnrolment(ctx context.Context, userID, sessionID, code string) (e
 	}
 
 	// 只有缓存里仍是本次使用的挑战时才删除，保留之后签发的新挑战
-	removed, err := cache.RemoveIfEqual(ctx, "totp-enrol", userID, pending)
+	removed, err := cache.RemoveIfEqual(ctx, "totp-enrol", userID, snapshot)
 	if err != nil {
 		return enrolment{}, 0, authsvc.SessionFailure(err, apperrors.ErrTOTPEnrolmentExpired, "account.verify_totp_enrolment")
 	}

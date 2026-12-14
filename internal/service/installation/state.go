@@ -20,8 +20,8 @@ import (
 
 // snapshot 保存部署标识和下次启动需要读取的设施参数
 type snapshot struct {
-	ID     string
-	Values map[string]any
+	ID     string         `json:"id"`
+	Values map[string]any `json:"values"`
 }
 
 // resolveFacilities 从操作员表单或私有设置中填充空白安装字段

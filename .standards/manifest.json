@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "sourceDigest": "3fbab20d99b1a99be49c3e3f9c8f62b88c4c60374903b73a6099dd486e7d695e",
+  "sourceDigest": "26e0525fce22f08965eb0ee84c0e1fe4a806ef2d134f75f72972d9397ab83e0e",
   "project": "cerunite-core",
   "go": true,
   "script": false,
@@ -18,8 +18,8 @@
     "infrastructure-standards.test.mjs": "0542325ec70a28ac9c9ac73ad087d30356ddfa5bdcae4eddd909b15c7c7dbae4",
     "python-comments.py": "95a35abecef0728e4c60c5e5ce6df495570a4c632395a03b03e1e22e1db0a594",
     "project-rules.md": "3f3c3340c2a6384e479c4c8068a6a973d2615d0903cc369afebb120306d4dd2b",
-    "standards/main.go": "57dc07040970d34bc2129072a43f576e4fb4a86fdf40667e93eef68aa1fbdcf2",
-    "standards/main_test.go": "b9c397a77dc53153587d881fce8d56d86ee9542e3e0a99ef3656763c92363e23",
+    "standards/main.go": "9cc5d8191f8455219a13844327abace9d2c6f36ee97d85ecae96530ad18d0a51",
+    "standards/main_test.go": "3d3e125e0a2b912eeb97a47d23a962c99bb51b5cbb7e5012da109ee10d76f241",
     "release-api.mjs": "4b06df1c4abd88393c00ddb7ffea89d180883d663e9d2d290bd98d193ad90ccf",
     "api-review/declarations.mjs": "6f65bccd4bdd93f22c2ca6bc98c23e80b9bb01c20202c10d9480e5c320c01fcc",
     "api-review/difference.mjs": "6556c5184748791675f95f602d3d29b46bbbd355fd9f60f06c56c472eceb0f98",
@@ -27,7 +27,7 @@
     "api-surface/main.go": "08f485a7e90043fa9b9acfa775733b9abefe459592e46f5efb7f05379d79a46c",
     "package.json": "abe2413ddc7131d3cbac28b79c2074b9b9afa90de8ed45dd3c0b3e8001b521fd",
     "package-lock.json": "c883f8445914cc9fcb2e8b726bfefaaae6a911d23d2a4ba90e4c7888d0fdbc83",
-    "cspell.json": "68f36c8a4f53dd6343d5dece86e6166934530a352fcd5c0f4da77f7db7b6318b",
+    "cspell.json": "cdeebf1300c2ae84941ec827114ae8a32a1d276567c084b7c609349a7137454e",
     ".gitignore": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
   }
 }

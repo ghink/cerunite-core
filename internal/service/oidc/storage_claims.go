@@ -33,7 +33,7 @@ func (s *Storage) loadAccess(ctx context.Context, id, subject string) (*TokenDat
 		return nil, expires, e
 	}
 	t := new(TokenData)
-	if e = json.Unmarshal([]byte(raw), t); e != nil {
+	if e = model.DecodeStoredJSON([]byte(raw), t); e != nil {
 		return nil, expires, e
 	}
 

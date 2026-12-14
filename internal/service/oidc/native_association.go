@@ -24,9 +24,15 @@ import (
 
 // nativeAssociation 存储已验证的联系信息和明确的账号确认状态
 type nativeAssociation struct {
-	VerifiedAt                                                        time.Time
-	RequestID, Stage, Identifier, CodeID, UserID, Stamp, Confirmation string
-	Proof                                                             model.AuthenticationProof
+	VerifiedAt   time.Time                 `json:"verified_at"`
+	RequestID    string                    `json:"request_id"`
+	Stage        string                    `json:"stage"`
+	Identifier   string                    `json:"identifier"`
+	CodeID       string                    `json:"code_id"`
+	UserID       string                    `json:"user_id"`
+	Stamp        string                    `json:"stamp"`
+	Confirmation string                    `json:"confirmation"`
+	Proof        model.AuthenticationProof `json:"proof"`
 }
 
 // openNativeAssociation 解密并验证一个待处理的原生账号关联
@@ -39,7 +45,7 @@ func openNativeAssociation(n *nativeRequest) (*nativeAssociation, error) {
 
 	raw, err := security.Open(n.Association)
 
-	if err != nil || json.Unmarshal([]byte(raw), a) != nil || a.RequestID != n.RequestID {
+	if err != nil || model.DecodeStoredJSON([]byte(raw), a) != nil || a.RequestID != n.RequestID {
 		return nil, nativeFailure()
 	}
 

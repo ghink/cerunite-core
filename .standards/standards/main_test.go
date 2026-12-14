@@ -90,6 +90,26 @@ func findingCount(findings []issue, rule string) int {
 	return count
 }
 
+// TestJSONFieldNames 区分接口字段、第三方协议字段和普通映射键
+func TestJSONFieldNames(t *testing.T) {
+	const source = `package sample
+import web "github.com/gofiber/fiber/v3"
+type record struct {
+	ClientID string "json:\"client_id,omitempty\""
+	UserID string "json:\"userId\""
+	Codes []string "json:\"error-codes\""
+}
+func send(c web.Ctx) {
+	options := map[string]string{"rpId": "example.test"}
+	c.JSON(web.Map{"publicKey": options, "challenge_id": "value"})
+	c.JSON(map[string]any{"CreatedAt": 0})
+}`
+	findings := inspectFixture(t, "response.go", source)
+	if findingCount(findings, "json-field-name") != 3 {
+		t.Fatal("unexpected JSON field checks", findings)
+	}
+}
+
 // TestFunctionResponsibilityLimits 涵盖生产、测试以及匿名函数范围
 func TestFunctionResponsibilityLimits(t *testing.T) {
 	for _, fixture := range []struct {

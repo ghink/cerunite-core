@@ -48,13 +48,13 @@ type WechatAccessToken struct {
 // WechatGrant 包含委托的微信授权和刷新凭据
 type WechatGrant struct {
 	// AppID 标识委托的应用
-	AppID string
+	AppID string `json:"app_id"`
 	// AccessToken 包含委托的访问凭据
-	AccessToken string
+	AccessToken string `json:"access_token"`
 	// RefreshToken 包含委托的刷新凭据
-	RefreshToken string
+	RefreshToken string `json:"refresh_token"`
 	// ExpiresAt 记录委托访问凭据的到期时间
-	ExpiresAt time.Time
+	ExpiresAt time.Time `json:"expires_at"`
 }
 
 // call 发送一个受限制的微信 API 请求，并验证其封装数据

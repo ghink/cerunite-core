@@ -17,11 +17,11 @@ import (
 // SupportAuthority 记录授权的不可更改的版本号和最终截止日期
 type SupportAuthority struct {
 	// SupportRequired 即使缺少另一个字段，也能保持有界支持权威的存在
-	SupportRequired bool
+	SupportRequired bool `json:"support_required"`
 	// SupportStamp 将权限绑定到捕获的临时支持版本
-	SupportStamp string
+	SupportStamp string `json:"support_stamp"`
 	// SupportExpiresAt 保留临时支持权限的原始最后期限
-	SupportExpiresAt time.Time
+	SupportExpiresAt time.Time `json:"support_expires_at"`
 }
 
 // grantLifetime 在一个请求中，同时处理协议客户端和发行操作的共享截止时间

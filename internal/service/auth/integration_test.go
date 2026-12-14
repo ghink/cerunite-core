@@ -112,17 +112,17 @@ func (fixture *authenticationFixture) verifyPasskeys(t *testing.T) {
 	t.Helper()
 	virtual := newVirtualPasskey(t, fixture.uid)
 	registration := fixture.request(t, "/account/passkeys/begin", map[string]any{}, 200)
-	attestation := virtual.register(t, registration["publicKey"].(map[string]any), fixture.origin)
+	attestation := virtual.register(t, registration["public_key"].(map[string]any), fixture.origin)
 	fixture.request(t, "/account/passkeys/finish", map[string]any{
 		"challenge_id": registration["challenge_id"], "credential": attestation, "name": "Virtual authenticator",
 	}, 200)
 	elevation := fixture.request(t, "/account/passkeys/elevation", map[string]any{}, 200)
-	allowed := elevation["publicKey"].(map[string]any)["allowCredentials"]
+	allowed := elevation["public_key"].(map[string]any)["allowCredentials"]
 	if list, ok := allowed.([]any); !ok || len(list) != 1 || list[0].(map[string]any)["id"] != attestation["id"] {
 		t.Fatal("elevation did not select the enrolled account passkey")
 	}
 	ceremony := fixture.request(t, "/passkey/begin", map[string]any{}, 200)
-	assertion := virtual.assert(t, ceremony["publicKey"].(map[string]any), fixture.origin, 0x05, 2)
+	assertion := virtual.assert(t, ceremony["public_key"].(map[string]any), fixture.origin, 0x05, 2)
 	passkeySession := fixture.request(t, "/passkey/finish", map[string]any{"challenge_id": ceremony["challenge_id"], "credential": assertion}, 200)
 	if passkeySession["session"].(map[string]any)["mfa"] != true {
 		t.Fatal("UV passkey did not satisfy MFA")
@@ -135,7 +135,7 @@ func (fixture *authenticationFixture) verifyPasskeys(t *testing.T) {
 		counter uint32
 	}{{"http://evil.localhost:3000", 0x05, 3}, {fixture.origin, 0x01, 3}, {fixture.origin, 0x05, 1}} {
 		ceremony = fixture.request(t, "/passkey/begin", map[string]any{}, 200)
-		assertion = virtual.assert(t, ceremony["publicKey"].(map[string]any), invalid.origin, invalid.flags, invalid.counter)
+		assertion = virtual.assert(t, ceremony["public_key"].(map[string]any), invalid.origin, invalid.flags, invalid.counter)
 		fixture.request(t, "/passkey/finish", map[string]any{"challenge_id": ceremony["challenge_id"], "credential": assertion}, 400)
 	}
 	t.Run("reauthentication factor freshness", func(t *testing.T) {

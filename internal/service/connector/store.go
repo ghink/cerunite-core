@@ -85,12 +85,16 @@ func (r Record) RecoverableSecrets() (map[string]string, bool) {
 	return secrets, true
 }
 
+// sealedCredentials 将密文中的凭据绑定到连接器和类型
+type sealedCredentials struct {
+	ID      string            `json:"id"`
+	Kind    string            `json:"kind"`
+	Secrets map[string]string `json:"secrets"`
+}
+
 // Seal 使用拥有者连接器身份对凭据进行加密
 func (r *Record) Seal(secrets map[string]string) error {
-	raw, e := json.Marshal(struct {
-		ID, Kind string
-		Secrets  map[string]string
-	}{r.ID, r.Kind, secrets})
+	raw, e := json.Marshal(sealedCredentials{ID: r.ID, Kind: r.Kind, Secrets: secrets})
 
 	if e != nil {
 		return e
@@ -108,10 +112,7 @@ func (r Record) Secrets() (map[string]string, error) {
 		return nil, credentialFailure(e)
 	}
 
-	var v struct {
-		ID, Kind string
-		Secrets  map[string]string
-	}
+	var v sealedCredentials
 
 	if e := json.Unmarshal([]byte(raw), &v); e != nil {
 		return nil, credentialFailure(e)

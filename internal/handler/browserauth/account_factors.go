@@ -73,10 +73,7 @@ func ConfirmAccountTOTP(c fiber.Ctx) error {
 // BeginAccountPasskey 为待处理的通行密钥注册操作配置浏览器选项
 func BeginAccountPasskey(c fiber.Ctx) error {
 	options, id, err := account.StartPasskeyRegistration(c.Context(), browsertransport.Authentication(c), accountAuthority(c))
-	if err != nil {
-		return err
-	}
-	return c.JSON(fiber.Map{"challenge_id": id, "publicKey": options})
+	return passkeyChallengeResponse(c, options, id, err)
 }
 
 // FinishAccountPasskey 绑定并验证浏览器的通行密钥注册响应

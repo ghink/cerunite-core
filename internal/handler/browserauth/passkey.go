@@ -55,10 +55,10 @@ func ElevateRecent(c fiber.Ctx) error {
 	return authenticationResponse(c, result, err)
 }
 
-// passkeyChallengeResponse 执行浏览器质询或保留存储中断
+// passkeyChallengeResponse 统一返回质询标识和 WebAuthn 规定的公钥选项
 func passkeyChallengeResponse(c fiber.Ctx, options any, challengeID string, err error) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(fiber.Map{"challenge_id": challengeID, "publicKey": options})
+	return c.JSON(fiber.Map{"challenge_id": challengeID, "public_key": options})
 }

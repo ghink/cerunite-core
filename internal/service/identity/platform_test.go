@@ -742,6 +742,27 @@ func TestDirectAlipaySignatureBoundary(t *testing.T) {
 	}
 }
 
+// TestStoredCustomerGrant 验证旧版嵌套字段仍可恢复微信授权和应用绑定
+func TestStoredCustomerGrant(t *testing.T) {
+	if err := security.Init(base64.StdEncoding.EncodeToString([]byte("01234567890123456789012345678901")), 2); err != nil {
+		t.Fatal(err)
+	}
+	const stored = `{
+		"purpose":"customer-grant/v1","connection_id":"connection","platform":"wechat","component_id":"component","client_id":"client",
+		"grant":{"app_id":"wx0123456789abcdef","wechat":{
+			"AppID":"wx0123456789abcdef","AccessToken":"access","RefreshToken":"refresh","ExpiresAt":"2026-12-01T00:00:00Z"
+		}}
+	}`
+	c := &Connection{
+		ID: "connection", Platform: "wechat", ComponentAppID: "component", ClientID: "client", AppID: "wx0123456789abcdef",
+		SealedCredentials: testutil.Must(security.Seal(stored)),
+	}
+	grant, err := OpenConnectionGrant(c)
+	if err != nil || grant.Wechat.AccessToken != "access" || grant.Wechat.RefreshToken != "refresh" {
+		t.Fatal("the stored grant lost its credentials", err)
+	}
+}
+
 // directWechatFixture 使用密封的测试数据凭据创建一个拥有的微信连接
 func directWechatFixture(t *testing.T) *Connection {
 	t.Helper()

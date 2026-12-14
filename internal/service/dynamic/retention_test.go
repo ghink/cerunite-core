@@ -105,7 +105,7 @@ func protectRegistration(t *testing.T, db *sql.DB, snapshot *Snapshot, kind stri
 		condition := "client_id=$1"
 
 		if table == "oidc_requests" {
-			condition = "data::jsonb #>> '{Auth,client_id}'=$1"
+			condition = data.StrConcat(requestClientIDExpression, "=$1")
 		}
 
 		mustExec(t, db, data.StrConcat("DELETE FROM ", table, " WHERE ", condition), snapshot.ClientID)

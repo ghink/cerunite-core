@@ -18,8 +18,11 @@ import (
 
 // passwordChangeChallenge 存储与浏览器相关的密码替换证据
 type passwordChangeChallenge struct {
-	UserID, Browser, Stamp, ClientID string
-	Proof                            model.AuthenticationProof
+	UserID   string                    `json:"user_id"`
+	Browser  string                    `json:"browser"`
+	Stamp    string                    `json:"stamp"`
+	ClientID string                    `json:"client_id"`
+	Proof    model.AuthenticationProof `json:"proof"`
 }
 
 // requirePasswordChange 当原始密码已过期时，会创建一个密码替换质询
@@ -101,7 +104,7 @@ func ReplaceRequiredPassword(
 	defer cancel()
 
 	// 只有缓存里仍是本次使用的挑战时才删除，保留之后签发的新挑战
-	_, err = cache.RemoveIfEqual(cleanup, "password-change", challengeID, pending)
+	_, err = cache.RemoveIfEqual(cleanup, "password-change", challengeID, change.snapshot)
 	logger.RetainFailure(ctx, apperrors.WithContext(err, "auth.password_change.cleanup"))
 	UnlockAfterPasswordChange(ctx, result.User)
 	return result, &source, nil
@@ -111,13 +114,15 @@ func ReplaceRequiredPassword(
 type passwordChangeEvidence struct {
 	user      *model.User
 	challenge passwordChangeChallenge
+	snapshot  string
 }
 
 // verifyPasswordChange 加载账号及其与浏览器相关的替代证据
 func verifyPasswordChange(ctx context.Context, challengeID, browser string) (*passwordChangeEvidence, error) {
 	var pending passwordChangeChallenge
 
-	if err := cache.Get(ctx, "password-change", challengeID, &pending); err != nil {
+	snapshot, err := cache.GetSnapshot(ctx, "password-change", challengeID, &pending)
+	if err != nil {
 		return nil, SessionFailure(err, apperrors.ErrAuthenticationVerification, "auth.verify_password_change")
 	}
 
@@ -136,7 +141,7 @@ func verifyPasswordChange(ctx context.Context, challengeID, browser string) (*pa
 		return nil, denied()
 	}
 
-	return &passwordChangeEvidence{user: u, challenge: pending}, nil
+	return &passwordChangeEvidence{user: u, challenge: pending, snapshot: snapshot}, nil
 }
 
 // replace 在同时更改凭据和会话时，检查当前的替换证据

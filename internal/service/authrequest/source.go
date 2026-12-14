@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
+	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 
 	"go.gh.ink/json"
@@ -58,7 +59,7 @@ func ReadRevision(ctx context.Context, db database.RowQuerier, id string, result
 	if err := database.ScanBuilder(ctx, db, query, &raw, &revision); err != nil {
 		return 0, err
 	}
-	return revision, json.Unmarshal([]byte(raw), result)
+	return revision, model.DecodeStoredJSON([]byte(raw), result)
 }
 
 // Update 以预期版本替换现有的授权请求
@@ -101,12 +102,12 @@ func requireCurrent(result sql.Result, err error) error {
 // ApplicationSource 仅读取将浏览器身份验证与授权请求绑定的所需字段
 func ApplicationSource(ctx context.Context, db database.RowQuerier, id string) (Source, error) {
 	var record struct {
-		MetadataVersion       int64
-		MetadataPolicyVersion int64
-		Binding               string
+		MetadataVersion       int64  `json:"metadata_version"`
+		MetadataPolicyVersion int64  `json:"metadata_policy_version"`
+		Binding               string `json:"binding"`
 		Auth                  struct {
 			ClientID string `json:"client_id"`
-		}
+		} `json:"auth"`
 	}
 	if err := Read(ctx, db, id, &record); err != nil {
 		return Source{}, err

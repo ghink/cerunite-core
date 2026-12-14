@@ -3,9 +3,9 @@ package identity
 import (
 	"time"
 
+	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
-	"go.gh.ink/json"
 )
 
 // Connection 存储平台绑定以及操作该平台所需的权限
@@ -101,7 +101,7 @@ func OpenConnectionGrant(c *Connection) (*CustomerGrant, error) {
 	raw, err := security.Open(c.SealedCredentials)
 	var value sealedCustomerGrant
 
-	if err != nil || json.Unmarshal([]byte(raw), &value) != nil || value.Purpose != "customer-grant/v1" ||
+	if err != nil || model.DecodeStoredJSON([]byte(raw), &value) != nil || value.Purpose != "customer-grant/v1" ||
 		value.ConnectionID != c.ID || value.Platform != c.Platform || value.ComponentID != c.ComponentAppID ||
 		value.ClientID != c.ClientID || !value.Grant.matches(c) {
 		return nil, apperrors.ErrPlatformUnavailable

@@ -40,9 +40,9 @@ type contractAccount struct {
 	// Cookies 保存两个受众的会话 Cookie
 	Cookies string `json:"cookies"`
 	// AccountCSRF 持有该账号会话的请求令牌
-	AccountCSRF string `json:"accountCSRF"`
+	AccountCSRF string `json:"account_csrf"`
 	// AdminCSRF 持有管理员会话的请求令牌
-	AdminCSRF string `json:"adminCSRF"`
+	AdminCSRF string `json:"admin_csrf"`
 }
 
 // contractHoldings 验证账号所持有的内容，只有外部流程才能创建这些内容

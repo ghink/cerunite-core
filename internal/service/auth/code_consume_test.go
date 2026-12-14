@@ -19,7 +19,8 @@ func TestVerifiedCodeConsumption(t *testing.T) {
 	ctx := context.Background()
 	id, challenge := putCodeProof(t, "contact")
 
-	if _, err := VerifyCode(ctx, id, "123456", "contact", "browser", "account", false); err != nil {
+	verified, err := VerifyCode(ctx, id, "123456", "contact", "browser", "account", false)
+	if err != nil {
 		t.Fatal(err)
 	}
 
@@ -31,7 +32,7 @@ func TestVerifiedCodeConsumption(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := ConsumeCode(ctx, id, &challenge); !errors.Is(err, apperrors.ErrAuthenticationDenied) {
+	if err := ConsumeCode(ctx, id, verified); !errors.Is(err, apperrors.ErrAuthenticationDenied) {
 		t.Fatal("stale evidence consumed a replacement challenge", err)
 	}
 
@@ -49,7 +50,7 @@ func TestVerifiedCodeConsumption(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := ConsumeCode(ctx, id, &challenge); err != nil {
+	if err := ConsumeCode(ctx, id, verified); err != nil {
 		t.Fatal("valid evidence lost its remaining attempt", err)
 	}
 
@@ -58,17 +59,41 @@ func TestVerifiedCodeConsumption(t *testing.T) {
 	}
 }
 
+// TestStoredCodeConsumption 验证升级前签发的验证码仍能按原始字节核销
+func TestStoredCodeConsumption(t *testing.T) {
+	newCodeRedisFixture(t)
+	ctx := context.Background()
+	id, challenge := putCodeProof(t, "login")
+	legacy := map[string]string{
+		"Identifier": challenge.Identifier, "Purpose": challenge.Purpose, "Browser": challenge.Browser,
+		"Hash": challenge.Hash, "Audience": challenge.Audience, "UserID": "account", "ClientID": "app",
+	}
+	if err := cache.Put(ctx, "code", id, legacy, time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	proof, err := VerifyCode(ctx, id, "123456", "login", "browser", "account", false)
+	if err != nil || proof.UserID != "account" || proof.ClientID != "app" {
+		t.Fatal("the stored challenge lost its binding", err)
+	}
+	if err = ConsumeCode(ctx, id, proof); err != nil {
+		t.Fatal(err)
+	}
+	if err = ConsumeCode(ctx, id, proof); !errors.Is(err, apperrors.ErrAuthenticationDenied) {
+		t.Fatal("the same challenge was consumed twice", err)
+	}
+}
+
 // TestVerifiedCodeConsumptionSerialises 仅允许并发消费者一次性接受已验证的证据
 func TestVerifiedCodeConsumptionSerialises(t *testing.T) {
 	newCodeRedisFixture(t)
-	id, challenge := putCodeProof(t, "contact")
+	id, verified := verifiedCodeProof(t, "contact")
 	var accepted atomic.Int32
 	var workers sync.WaitGroup
 	failures := make(chan error, 24)
 
 	for range 24 {
 		workers.Go(func() {
-			err := ConsumeCode(context.Background(), id, &challenge)
+			err := ConsumeCode(context.Background(), id, verified)
 
 			if err == nil {
 				accepted.Add(1)
@@ -93,7 +118,7 @@ func TestVerifiedCodeConsumptionSerialises(t *testing.T) {
 // TestVerifiedCodeConsumptionUnavailable 保留基础设施的成因，并拒绝缺乏证据的情况
 func TestVerifiedCodeConsumptionUnavailable(t *testing.T) {
 	client := newCodeRedisFixture(t)
-	id, challenge := putCodeProof(t, "contact")
+	id, verified := verifiedCodeProof(t, "contact")
 
 	if err := ConsumeCode(context.Background(), id, nil); !errors.Is(err, apperrors.ErrAuthenticationDenied) {
 		t.Fatal(err)
@@ -101,7 +126,7 @@ func TestVerifiedCodeConsumptionUnavailable(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	err := ConsumeCode(ctx, id, &challenge)
+	err := ConsumeCode(ctx, id, verified)
 
 	if !errors.Is(err, apperrors.ErrCacheUnavailable) || !errors.Is(err, context.Canceled) {
 		t.Fatal("consumption discarded its infrastructure cause", err)

@@ -20,6 +20,9 @@ import (
 	"xorm.io/builder"
 )
 
+// requestClientIDExpression 同时识别新旧授权请求中的应用标识，供撤销和清理共用
+const requestClientIDExpression = "COALESCE(data::jsonb #>> '{auth,client_id}',data::jsonb #>> '{Auth,client_id}')"
+
 // Snapshot 记录已验证的客户端元数据、缓存的新鲜度以及安全版本
 type Snapshot struct {
 	// ID 在管理操作中识别快照
@@ -205,7 +208,7 @@ func RevokeSQL(ctx context.Context, tx database.Transaction, clientID string) er
 	if _, err := database.ExecBuilder(ctx, tx, builder.Postgres().From("consents").Delete(builder.Eq{"client_id": clientID})); err != nil {
 		return metadataStorageFailure(err, "dynamic.revoke")
 	}
-	requests := builder.Postgres().From("oidc_requests").Delete(builder.Expr("data::jsonb #>> '{Auth,client_id}'=?", clientID))
+	requests := builder.Postgres().From("oidc_requests").Delete(builder.Expr(data.StrConcat(requestClientIDExpression, "=?"), clientID))
 	if _, err := database.ExecBuilder(ctx, tx, requests); err != nil {
 		return metadataStorageFailure(err, "dynamic.revoke")
 	}

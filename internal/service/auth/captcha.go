@@ -187,8 +187,10 @@ func validateCaptchaResponse(cfg connector.CaptchaConfig, p CaptchaProof, action
 	}
 
 	var result struct {
-		Status, Result, Code string
-		CaptchaArgs          struct {
+		Status      string `json:"status"`
+		Result      string `json:"result"`
+		Code        string `json:"code"`
+		CaptchaArgs struct {
 			LotNumber string `json:"lot_number"`
 			CaptchaID string `json:"captcha_id"`
 		} `json:"captcha_args"`
@@ -218,9 +220,10 @@ func validateCaptchaResponse(cfg connector.CaptchaConfig, p CaptchaProof, action
 // validateTurnstileResponse 对验证结果进行分类，并检查其应用绑定
 func validateTurnstileResponse(action string, raw []byte) error {
 	var result struct {
-		Success          *bool
-		Hostname, Action string
-		Codes            []string `json:"error-codes"`
+		Success  *bool    `json:"success"`
+		Hostname string   `json:"hostname"`
+		Action   string   `json:"action"`
+		Codes    []string `json:"error-codes"`
 	}
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return apperrors.WithContext(apperrors.WithCause(apperrors.ErrCaptchaUnavailable, err), "auth.captcha.response")

@@ -35,6 +35,17 @@ func putCodeProof(t *testing.T, purpose string) (string, CodeChallenge) {
 	return id, challenge
 }
 
+// verifiedCodeProof 按正常流程核验验证码，保留提交时需要比对的缓存快照
+func verifiedCodeProof(t *testing.T, purpose string) (string, *CodeChallenge) {
+	t.Helper()
+	id, _ := putCodeProof(t, purpose)
+	verified, err := VerifyCode(t.Context(), id, "123456", purpose, "browser", "account", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id, verified
+}
+
 // TestContactCodeIgnoresPasswordLocks 使标识符密码保护独立于已验证的联系人所有权
 func TestContactCodeIgnoresPasswordLocks(t *testing.T) {
 	client := newCodeRedisFixture(t)
@@ -143,6 +154,7 @@ func TestContactCodeConsumptionSerialises(t *testing.T) {
 func TestContactCodeRechecksCachedSnapshot(t *testing.T) {
 	newCodeRedisFixture(t)
 	id, challenge := putCodeProof(t, "login")
+	verified := testutil.Must(VerifyCode(context.Background(), id, "123456", "login", "browser", "account", false))
 	replacement := challenge
 	replacement.UserID = "replacement-account"
 
@@ -150,7 +162,7 @@ func TestContactCodeRechecksCachedSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := acceptCodeAttempt(context.Background(), id, &challenge, true, true); !errors.Is(err, apperrors.ErrAuthenticationDenied) {
+	if err := acceptCodeAttempt(context.Background(), id, verified, true, true); !errors.Is(err, apperrors.ErrAuthenticationDenied) {
 		t.Fatal("changed challenge accepted stale proof", err)
 	}
 

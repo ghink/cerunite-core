@@ -12,11 +12,11 @@ import (
 )
 
 // unusedClientPredicate 保留所有有未处理请求、授权同意、令牌或依赖方会话的应用
-const unusedClientPredicate = `NOT EXISTS(SELECT 1 FROM consents WHERE client_id=c.id)
+var unusedClientPredicate = data.StrConcat(`NOT EXISTS(SELECT 1 FROM consents WHERE client_id=c.id)
 	AND NOT EXISTS(SELECT 1 FROM oidc_tokens WHERE client_id=c.id)
 	AND NOT EXISTS(SELECT 1 FROM oidc_refresh WHERE client_id=c.id)
 	AND NOT EXISTS(SELECT 1 FROM oidc_rp_sessions WHERE client_id=c.id)
-	AND NOT EXISTS(SELECT 1 FROM oidc_requests WHERE data::jsonb #>> '{Auth,client_id}'=c.id)`
+	AND NOT EXISTS(SELECT 1 FROM oidc_requests WHERE `, requestClientIDExpression, `=c.id)`)
 
 var unusedClientEligibilitySQL = data.StrConcat(`SELECT NOT m.blocked AND m.expires_at<clock_timestamp() AND `, unusedClientPredicate, `
 	FROM oidc_clients c JOIN oidc_client_metadata m ON m.client_id=c.id WHERE c.id=$1`)

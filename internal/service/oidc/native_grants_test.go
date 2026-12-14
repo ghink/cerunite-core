@@ -46,7 +46,7 @@ func TestRevokeNativeIdentityGrantsMatchesStoredTokenData(t *testing.T) {
 		var id string
 		var count int
 		err := engine.DB().QueryRow(data.StrConcat(
-			"SELECT coalesce(min(data::jsonb->>'NativeIdentityID'),''),count(*) FROM ",
+			"SELECT coalesce(min(data::jsonb->>'native_identity_id'),''),count(*) FROM ",
 			table,
 			" WHERE revoked",
 		)).Scan(&id, &count)

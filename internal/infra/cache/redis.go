@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/config"
+	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"github.com/redis/go-redis/v9"
@@ -107,19 +108,28 @@ func Put(ctx context.Context, kind, id string, value any, ttl time.Duration) err
 
 // Get 加载并解码缓存的 JSON 值
 func Get(ctx context.Context, kind, id string, dst any) error {
+	_, err := GetSnapshot(ctx, kind, id, dst)
+	return err
+}
+
+// GetSnapshot 解码缓存并保留原始字节，供后续原子比较使用
+func GetSnapshot(ctx context.Context, kind, id string, dst any) (string, error) {
 	store := ForContext(ctx)
 	if store.Redis == nil || store.Namespace == nil {
-		return apperrors.ErrCacheUnavailable
+		return "", apperrors.ErrCacheUnavailable
 	}
 	ns, err := entry(ctx, kind, id)
 	if err != nil {
-		return err
+		return "", err
 	}
-	data, err := ns.Get(ctx)
+	raw, err := ns.Get(ctx)
 	if err != nil {
-		return challengeFailure(err, "cache.read")
+		return "", challengeFailure(err, "cache.read")
 	}
-	return json.Unmarshal(data, dst)
+	if err = model.DecodeStoredJSON(raw, dst); err != nil {
+		return "", err
+	}
+	return string(raw), nil
 }
 
 var takeScript = redis.NewScript(`
@@ -135,7 +145,7 @@ return 0
 `)
 
 // RemoveIfEqual 原子性地删除未更改的 JSON 值，并报告是否匹配
-func RemoveIfEqual(ctx context.Context, kind, id string, expected any) (bool, error) {
+func RemoveIfEqual(ctx context.Context, kind, id string, snapshot string) (bool, error) {
 	client := ForContext(ctx).Redis
 	if client == nil {
 		return false, apperrors.ErrCacheUnavailable
@@ -145,12 +155,8 @@ func RemoveIfEqual(ctx context.Context, kind, id string, expected any) (bool, er
 		return false, err
 	}
 
-	// 按写入缓存时的编码取得预期值，由 Redis 在同一次操作中比较并删除
-	raw, err := json.Marshal(expected)
-	if err != nil {
-		return false, apperrors.WithContext(apperrors.WithCause(apperrors.ErrInternal, err), "cache.encode")
-	}
-	removed, err := removeMatchingScript.Run(ctx, client, []string{key}, raw).Int64()
+	// 旧记录的字段拼写可能不同，重新编码会让同一条记录比较失败
+	removed, err := removeMatchingScript.Run(ctx, client, []string{key}, snapshot).Int64()
 	if err != nil {
 		return false, challengeFailure(err, "cache.remove_matching")
 	}
@@ -171,7 +177,7 @@ func Take(ctx context.Context, kind, id string, dst any) error {
 	if err != nil {
 		return challengeFailure(err, "cache.consume")
 	}
-	return json.Unmarshal([]byte(data), dst)
+	return model.DecodeStoredJSON([]byte(data), dst)
 }
 
 var limitScript = redis.NewScript(`

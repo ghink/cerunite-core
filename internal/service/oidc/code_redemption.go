@@ -55,7 +55,7 @@ const consumeAuthCode = `WITH consumed AS (
  SELECT $1,$2,auth->>'client_id',auth->>'redirect_uri',COALESCE(auth->>'code_challenge',''),
   COALESCE(auth->>'code_challenge_method',''),clock_timestamp()+interval '10 minutes'
  FROM consumed JOIN oidc_requests AS request ON request.id=consumed.request_id
- CROSS JOIN LATERAL (SELECT request.data::jsonb->'Auth' AS auth) AS value
+ CROSS JOIN LATERAL (SELECT COALESCE(request.data::jsonb->'auth',request.data::jsonb->'Auth') AS auth) AS value
  WHERE request.expires_at>clock_timestamp() AND request.revision=$4
  RETURNING hash
 )

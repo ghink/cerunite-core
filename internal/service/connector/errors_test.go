@@ -178,10 +178,11 @@ func TestSMSAuthenticationSettings(t *testing.T) {
 	}
 
 	// 已保存的令牌维持原有认证方式，公开数据只返回已配置的字段名
-	record := Record{ID: "abc123def456", Kind: "sms"}
-	if err := record.Seal(map[string]string{"token": "previous"}); err != nil {
+	sealed, err := security.Seal(`{"ID":"abc123def456","Kind":"sms","Secrets":{"token":"previous"}}`)
+	if err != nil {
 		t.Fatal(err)
 	}
+	record := Record{ID: "abc123def456", Kind: "sms", SealedSecrets: sealed}
 	credentials, err := record.Secrets()
 	if err != nil || credentials["authentication_header"] != "Bearer previous" || len(credentials) != 1 {
 		t.Fatal("stored credential lost its scheme", err)

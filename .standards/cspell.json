@@ -820,7 +820,7 @@
         "**/internal/service/oidc/device_failure_test.go"
       ],
       "ignoreRegExpList": [
-        "\\bDeviceAuthorizationID\\b"
+        "\\b(?:DeviceAuthorizationID|device_authorization_id)\\b"
       ]
     },
     {

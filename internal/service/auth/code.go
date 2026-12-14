@@ -23,21 +23,23 @@ const contactCodeLifetime = 10 * time.Minute
 // CodeChallenge 存储一个具有特定用途的质询挑战
 type CodeChallenge struct {
 	// Identifier 标识接收代码的规范化联系人
-	Identifier string
+	Identifier string `json:"identifier"`
 	// Purpose 限制代码授权的操作
-	Purpose string
+	Purpose string `json:"purpose"`
 	// Hash 存储与质询标识符相关联的代码 MAC 值
-	Hash string
+	Hash string `json:"hash"`
 	// Browser 将质询绑定到浏览器或原生摘要凭证
-	Browser string
+	Browser string `json:"browser"`
 	// Audience 选择允许的身份验证受众
-	Audience string
+	Audience string `json:"audience"`
 	// UserID 标识该账号的权限修订与质询相关联的账号
-	UserID string
+	UserID string `json:"user_id"`
 	// Stamp 在创建质询时捕获账号权限修订
-	Stamp string
+	Stamp string `json:"stamp"`
 	// ClientID 记录发起审计归属的应用
-	ClientID string
+	ClientID string `json:"client_id"`
+	// snapshot 仅保留本次核验读取的原始记录，供提交时复核
+	snapshot string
 }
 
 // NormaliseIdentifier 对验证过的电子邮件或国际电话号码标识符进行标准化处理
@@ -156,7 +158,10 @@ func sendCode(ctx context.Context, identifier, purpose, browser, audience, userI
 	if err != nil {
 		return "", err
 	}
-	challenge := CodeChallenge{identifier, purpose, hash, security.Digest(browser), audience, userID, stamp, clientID}
+	challenge := CodeChallenge{
+		Identifier: identifier, Purpose: purpose, Hash: hash, Browser: security.Digest(browser),
+		Audience: audience, UserID: userID, Stamp: stamp, ClientID: clientID,
+	}
 
 	if err := cache.Put(ctx, "code", id, challenge, contactCodeLifetime); err != nil {
 		return "", err
@@ -182,7 +187,8 @@ func VerifyCode(ctx context.Context, id, code, purpose, browser, audience string
 
 	var challenge CodeChallenge
 
-	if err := cache.Get(ctx, "code", id, &challenge); err != nil {
+	snapshot, err := cache.GetSnapshot(ctx, "code", id, &challenge)
+	if err != nil {
 		return nil, SessionFailure(err, apperrors.ErrAuthenticationDenied, "auth.verify_code")
 	}
 
@@ -194,6 +200,7 @@ func VerifyCode(ctx context.Context, id, code, purpose, browser, audience string
 	if err != nil {
 		return nil, err
 	}
+	challenge.snapshot = snapshot
 	valid := security.Equal(challenge.Hash, hash)
 
 	if err := acceptCodeAttempt(ctx, id, &challenge, valid, consume); err != nil {

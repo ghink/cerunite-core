@@ -9,11 +9,11 @@ import (
 // AuditContext 包含用于审计记录的有界请求元数据
 type AuditContext struct {
 	// RequestID 标识产生该事件的请求
-	RequestID string
+	RequestID string `json:"request_id"`
 	// UserAgent 标识该请求所报告的客户端软件
-	UserAgent string
+	UserAgent string `json:"user_agent"`
 	// ClientID 将审计结果分配给一个已验证的应用
-	ClientID string
+	ClientID string `json:"client_id"`
 	// Credential 包含已隐去的审计归属信息，用于经过认证的 bearer 或 Basic 凭据
 	Credential AuditCredential `json:"-"`
 	// LoginTarget 在登录失败的情况下解析的账号

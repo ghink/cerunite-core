@@ -13,6 +13,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"sort"
 	"strconv"
@@ -170,12 +171,72 @@ func inspectFileForProject(path string, applicationErrors bool) ([]issue, error)
 		return true
 	})
 
+	if !strings.HasSuffix(path, "_test.go") {
+		inspectJSONFields(file, add)
+	}
 	inspectComments(file, add)
 	findings = append(findings, inspectLineLengths(path, lines)...)
 	if applicationErrors && !strings.HasSuffix(path, "_test.go") && !errorBoundary(path, file.Name.Name) {
 		inspectErrors(file, labSentinelFile(path, file.Name.Name), add)
 	}
 	return findings, nil
+}
+
+var jsonFieldName = regexp.MustCompile("^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
+
+// inspectJSONFields 检查结构体标签和响应中的固定字段名，保留业务数据中的动态键
+func inspectJSONFields(file *ast.File, add func(ast.Node, string, string)) {
+	imports := importedNames(file)
+	ast.Inspect(file, func(node ast.Node) bool {
+		switch value := node.(type) {
+		case *ast.Field:
+			if value.Tag == nil {
+				return true
+			}
+			tag, _ := strconv.Unquote(value.Tag.Value)
+			name, _, _ := strings.Cut(reflect.StructTag(tag).Get("json"), ",")
+			// Turnstile 响应中的错误列表由第三方协议命名
+			if name != "" && name != "-" && name != "error-codes" && !jsonFieldName.MatchString(name) {
+				add(value, "json-field-name", name)
+			}
+
+		// Fiber 的响应映射可以先赋给变量，普通映射只在直接写入响应时检查
+		case *ast.CompositeLit:
+			if calledFunction(value.Type, imports, 0) == "github.com/gofiber/fiber/v3.Map" {
+				inspectResponseKeys(value, add)
+			}
+		case *ast.CallExpr:
+			method, ok := value.Fun.(*ast.SelectorExpr)
+			if !ok || method.Sel.Name != "JSON" || len(value.Args) == 0 {
+				return true
+			}
+			object, ok := value.Args[0].(*ast.CompositeLit)
+			if !ok {
+				return true
+			}
+			if _, plain := object.Type.(*ast.MapType); plain {
+				inspectResponseKeys(object, add)
+			}
+		}
+		return true
+	})
+}
+
+// inspectResponseKeys 只检查响应对象中直接声明的字符串键
+func inspectResponseKeys(object *ast.CompositeLit, add func(ast.Node, string, string)) {
+	for _, entry := range object.Elts {
+		pair, ok := entry.(*ast.KeyValueExpr)
+		if !ok {
+			continue
+		}
+		key, ok := pair.Key.(*ast.BasicLit)
+		if !ok || key.Kind != token.STRING {
+			continue
+		}
+		if name, err := strconv.Unquote(key.Value); err == nil && !jsonFieldName.MatchString(name) {
+			add(key, "json-field-name", name)
+		}
+	}
 }
 
 // inspectComments 检查完整的评论组中的功能表述是否准确

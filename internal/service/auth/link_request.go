@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
+	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/i18n"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
@@ -20,21 +21,21 @@ const linkRequestLifetime = 10 * time.Minute
 // linkRequest 保存投递登录或找回密码链接所需的请求信息
 type linkRequest struct {
 	// Email 无需账号查找即可识别标准化目标
-	Email string
+	Email string `json:"email"`
 	// Purpose 选择登录或密码恢复
-	Purpose string
+	Purpose string `json:"purpose"`
 	// Browser 将登录链接绑定到原始摘要浏览器
-	Browser string
+	Browser string `json:"browser"`
 	// RequestID 保留原始的授权请求
-	RequestID string
+	RequestID string `json:"request_id"`
 	// Locale 选择所需的消息语言
-	Locale string
+	Locale string `json:"locale"`
 	// Address 保留最终审计所需的可信源地址
-	Address string
+	Address string `json:"address"`
 	// Audit 保留有界请求元数据及其外部归属信息
-	Audit repository.AuditContext
+	Audit repository.AuditContext `json:"audit"`
 	// SourceClientID 存储经过验证的应用以选择投递策略
-	SourceClientID string
+	SourceClientID string `json:"source_client_id"`
 }
 
 // enqueueLinkRequest 为每个接受的目标保持相同的加密任务
@@ -96,7 +97,7 @@ func decodeLinkRequest(sealed string) (*linkRequest, error) {
 
 	var request linkRequest
 
-	if err = json.Unmarshal([]byte(raw), &request); err != nil {
+	if err = model.DecodeStoredJSON([]byte(raw), &request); err != nil {
 		return nil, apperrors.WithCause(apperrors.ErrLinkRequestInvalid, err)
 	}
 	if request.SourceClientID == "" {

@@ -79,7 +79,7 @@ func testBrowserSDK(t *testing.T, app *fiber.App) {
 			t.Fatal(err)
 		}
 
-		fixture[data.StrConcat(audience, "CSRF")] = session.CSRF
+		fixture[data.StrConcat(audience, "_csrf")] = session.CSRF
 		fmt.Fprintf(&cookies, "%s=%s; ", auth.CookieName(audience), raw)
 	}
 

@@ -38,7 +38,7 @@ func RevokeTokenGrants(ctx context.Context, tx database.Transaction, scope Token
 		value  *string
 	}{
 		{"subject", scope.Subject}, {"client_id", scope.ClientID}, {"session_id", scope.SessionID},
-		{"family", scope.Family}, {"data::jsonb->>'NativeIdentityID'", scope.NativeIdentityID},
+		{"family", scope.Family}, {"COALESCE(data::jsonb->>'native_identity_id',data::jsonb->>'NativeIdentityID')", scope.NativeIdentityID},
 	} {
 		if field.value != nil {
 			selectors[field.column] = *field.value
@@ -51,7 +51,7 @@ func RevokeTokenGrants(ctx context.Context, tx database.Transaction, scope Token
 	}
 	var condition builder.Cond = selectors
 	if scope.SupportOnly {
-		condition = condition.And(builder.Expr("COALESCE(data::jsonb->>'SupportStamp','')<>''"))
+		condition = condition.And(builder.Expr("COALESCE(data::jsonb->>'support_stamp',data::jsonb->>'SupportStamp','')<>''"))
 	}
 	if !scope.IncludeRevoked {
 		condition = condition.And(builder.Eq{"revoked": false})

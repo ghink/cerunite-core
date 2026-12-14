@@ -6,13 +6,13 @@ import (
 	"errors"
 
 	"git.ghink.net/ghink/cerunite-core/internal/infra/database"
+	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/pkg/security"
 	"git.ghink.net/ghink/cerunite-core/internal/repository"
 
 	protocol "github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
-	"go.gh.ink/json"
 )
 
 // validSubject 验证令牌的主体和应用状态
@@ -60,7 +60,7 @@ func (s *Storage) TokenRequestByRefreshToken(ctx context.Context, token string) 
 		return nil, e
 	}
 	data := new(TokenData)
-	if e = json.Unmarshal([]byte(record.Data), data); e != nil {
+	if e = model.DecodeStoredJSON([]byte(record.Data), data); e != nil {
 		return nil, e
 	}
 	if e = s.validSubject(ctx, data.Subject, data.ClientID); e != nil {

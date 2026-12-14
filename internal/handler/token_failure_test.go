@@ -113,7 +113,7 @@ func requireRefreshAuthentication(t *testing.T, base *boundaryFixture, grant *bo
 		return
 	}
 	metadataTestExec(t, "UPDATE oidc_clients SET max_session_age_seconds=1 WHERE id=?", base.client.ID)
-	query := "UPDATE oidc_refresh SET data=jsonb_set(data::jsonb,'{AuthTime}',to_jsonb($1::text))::text WHERE hash=$2"
+	query := "UPDATE oidc_refresh SET data=jsonb_set(data::jsonb,'{auth_time}',to_jsonb($1::text))::text WHERE hash=$2"
 	_, err := database.E.DB().DB.Exec(query, time.Now().UTC().Add(-time.Hour).Format(time.RFC3339), security.Digest(grant.refresh))
 	if err != nil {
 		t.Fatal(err)

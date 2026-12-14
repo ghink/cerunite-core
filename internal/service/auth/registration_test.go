@@ -16,8 +16,8 @@ func TestConcurrentRegistrationProof(t *testing.T) {
 	engine := testutil.PostgreSQL(t)
 	loadSessionTestConfig(t)
 	ctx := database.WithEngine(t.Context(), engine)
-	id, challenge := putCodeProof(t, "register")
-	proof := registrationProof{id, &challenge}
+	id, challenge := verifiedCodeProof(t, "register")
+	proof := registrationProof{id, challenge}
 	start := make(chan struct{})
 	results := make(chan error, 2)
 	for range 2 {
@@ -54,8 +54,8 @@ func TestRegistrationUsesCurrentContactPolicy(t *testing.T) {
 	engine := testutil.PostgreSQL(t)
 	loadSessionTestConfig(t)
 	ctx := database.WithEngine(t.Context(), engine)
-	id, challenge := putCodeProof(t, "register")
-	proof := registrationProof{id, &challenge}
+	id, challenge := verifiedCodeProof(t, "register")
+	proof := registrationProof{id, challenge}
 
 	const replace = "INSERT INTO instance_settings(key,value) VALUES('identity',?::jsonb) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value"
 	for _, tc := range []struct {

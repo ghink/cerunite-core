@@ -46,7 +46,9 @@ func send(ctx context.Context, j *job) (int, error) {
 
 // sendSMSJob 解码并传递一个排队中的短信消息
 func sendSMSJob(ctx context.Context, j *job) (int, error) {
-	var sealed struct{ Sealed string }
+	var sealed struct {
+		Sealed string `json:"sealed"`
+	}
 	if json.Unmarshal([]byte(j.Payload), &sealed) != nil {
 		return 0, apperrors.ErrSMSJobInvalid
 	}
@@ -93,7 +95,9 @@ func sendSecuritySMSJob(ctx context.Context, j *job) (int, error) {
 
 // sendMailJob 解码并传递一个排队中的电子邮件消息
 func sendMailJob(ctx context.Context, j *job) (int, error) {
-	var v struct{ Sealed string }
+	var v struct {
+		Sealed string `json:"sealed"`
+	}
 	if json.Unmarshal([]byte(j.Payload), &v) != nil {
 		return 0, apperrors.ErrMailJobInvalid
 	}

@@ -149,8 +149,11 @@ func seedGrant(t *testing.T, db *sql.DB, id string) {
 	}
 
 	mustExec(t, db, "INSERT INTO consents(user_id,client_id,scopes) VALUES($1,$2,'[\"openid\"]')", u.ID, id)
-	raw, _ := json.Marshal(map[string]any{"Auth": map[string]string{"client_id": id}})
-	mustExec(t, db, "INSERT INTO oidc_requests(id,data,expires_at) VALUES($1,$2,now()+interval '10 minutes')", security.Token(), string(raw))
+	// 模拟升级期间仍有两种字段名的待处理请求
+	for _, field := range []string{"auth", "Auth"} {
+		raw, _ := json.Marshal(map[string]any{field: map[string]string{"client_id": id}})
+		mustExec(t, db, "INSERT INTO oidc_requests(id,data,expires_at) VALUES($1,$2,now()+interval '10 minutes')", security.Token(), string(raw))
+	}
 }
 
 // assertGrants 检查测试数据中的授权状态
@@ -175,7 +178,7 @@ func assertGrants(t *testing.T, db *sql.DB, id string, revoked bool) {
 
 	for _, query := range []string{
 		"SELECT count(*) FROM consents WHERE client_id=$1",
-		"SELECT count(*) FROM oidc_requests WHERE data::jsonb #>> '{Auth,client_id}'=$1",
+		data.StrConcat("SELECT count(*) FROM oidc_requests WHERE ", requestClientIDExpression, "=$1"),
 	} {
 		var count int
 

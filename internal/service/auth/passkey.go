@@ -50,8 +50,13 @@ func (u *WebUser) WebAuthnCredentials() []webauthn.Credential { return u.Credent
 
 // passkeyChallenge 存储与浏览器相关的通行密钥质询状态
 type passkeyChallenge struct {
-	Session                                            webauthn.SessionData
-	Browser, Audience, Origin, UserID, SessionID, Kind string
+	Session   webauthn.SessionData `json:"session"`
+	Browser   string               `json:"browser"`
+	Audience  string               `json:"audience"`
+	Origin    string               `json:"origin"`
+	UserID    string               `json:"user_id"`
+	SessionID string               `json:"session_id"`
+	Kind      string               `json:"kind"`
 }
 
 // WebAuthn 创建已配置的 WebAuthn 服务

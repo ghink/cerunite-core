@@ -23,6 +23,22 @@ import (
 	"go.gh.ink/toolbox/data"
 )
 
+// TestStoredDeployment 读取升级前的部署快照，保留原有实例标识和配置键
+func TestStoredDeployment(t *testing.T) {
+	dir := t.TempDir()
+	const stored = `{"ID":"existing","Values":{"urls.api":"https://api.example.test"}}`
+	if err := publishFile(dir, "deployment.json", []byte(stored)); err != nil {
+		t.Fatal(err)
+	}
+	if err := finish(dir); err != nil {
+		t.Fatal(err)
+	}
+	state, complete, err := readState(dir)
+	if err != nil || !complete || state.ID != "existing" || state.Values["urls.api"] != "https://api.example.test" {
+		t.Fatal("the deployment lost its settings", err)
+	}
+}
+
 // TestFirstAccountTransaction 验证并发安装只能创建一个管理员，其凭据可用且提交后可恢复安装
 func TestFirstAccountTransaction(t *testing.T) {
 	db := testutil.PostgreSQL(t)

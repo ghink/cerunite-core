@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"git.ghink.net/ghink/cerunite-core/internal/model"
 	"git.ghink.net/ghink/cerunite-core/internal/model/apperrors"
 	"git.ghink.net/ghink/cerunite-core/internal/transport/httpfault"
 
@@ -16,21 +17,23 @@ import (
 
 // TestDeviceGrantStorageFieldCompatibility 验证现有的令牌记录是否保持其设备绑定关系
 func TestDeviceGrantStorageFieldCompatibility(t *testing.T) {
-	const field = "DeviceAuthorizationID"
+	const field = "device_authorization_id"
 	const id = "device-grant-value"
-	const stored = `{"DeviceAuthorizationID":"device-grant-value"}`
+	const stored = `{"DeviceAuthorizationID":"device-grant-value","ClientID":"client","SupportStamp":"stamp","NativeIdentityID":"native"}`
 	var data TokenData
-	if err := json.Unmarshal([]byte(stored), &data); err != nil || data.DeviceAuthorisationID != id {
+	if err := model.DecodeStoredJSON([]byte(stored), &data); err != nil || data.DeviceAuthorisationID != id ||
+		data.ClientID != "client" || data.SupportStamp != "stamp" || data.NativeIdentityID != "native" {
 		t.Fatalf("stored token device binding = %q, error %v", data.DeviceAuthorisationID, err)
 	}
 
-	// 使用与现有记录相同的字段存储新生成的令牌
+	// 新令牌只写入蛇形字段，保留设备绑定与授权范围
 	raw, err := json.Marshal(&data)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var fields map[string]any
-	if err := json.Unmarshal(raw, &fields); err != nil || fields[field] != id {
+	if err := json.Unmarshal(raw, &fields); err != nil || fields[field] != id || fields["client_id"] != "client" ||
+		fields["support_stamp"] != "stamp" || fields["native_identity_id"] != "native" || fields["DeviceAuthorizationID"] != nil {
 		t.Fatalf("stored device grant field = %v, error %v", fields[field], err)
 	}
 }

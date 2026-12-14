@@ -19,7 +19,7 @@ func testPasskeyReauthentication(t *testing.T, virtual *virtualPasskey, origin s
 		t.Fatal("password renewal retained historical passkey authority", renewed)
 	}
 	ceremony := request("/passkey/begin", map[string]any{}, 200)
-	assertion := virtual.assert(t, ceremony["publicKey"].(map[string]any), origin, 0x05, 4)
+	assertion := virtual.assert(t, ceremony["public_key"].(map[string]any), origin, 0x05, 4)
 	fresh := request("/passkey/finish", map[string]any{"challenge_id": ceremony["challenge_id"], "credential": assertion}, 200)["session"].(map[string]any)
 	if fresh["mfa"] != true || fresh["method"] != "passkey" {
 		t.Fatal("a newly verified passkey did not establish MFA", fresh)
