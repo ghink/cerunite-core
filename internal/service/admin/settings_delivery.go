@@ -93,7 +93,7 @@ func validatePriorityChannel(tx *xorm.Session, channel string, order []string) (
 	// 相同连接器不能占据两个顺位，错误定位到当前渠道的列表
 	seen := map[string]bool{}
 	for _, id := range order {
-		if !security.ValidUID(id) || seen[id] {
+		if !security.ValidResourceID(id) || seen[id] {
 			return nil, apperrors.WithField(apperrors.ErrFieldChoice, field)
 		}
 		seen[id] = true

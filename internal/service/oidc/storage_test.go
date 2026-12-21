@@ -27,7 +27,12 @@ type grantFixture struct {
 // newGrantFixture 创建一个独立的账号、应用和授权数据库测试数据
 func newGrantFixture(t *testing.T, engine *xorm.Engine) grantFixture {
 	t.Helper()
-	uid := security.UID()
+	return newGrantFixtureForUID(t, engine, security.UID())
+}
+
+// newGrantFixtureForUID 使用指定的公开标识符构造授权数据，便于校验迁入账号的主体
+func newGrantFixtureForUID(t *testing.T, engine *xorm.Engine, uid string) grantFixture {
+	t.Helper()
 	email := data.StrConcat(uid, "@example.com")
 	f := grantFixture{
 		user: model.User{ID: security.UUID(), UID: uid, Email: &email},
@@ -115,7 +120,7 @@ func TestOIDCIssuanceSerialisesWithRevocation(t *testing.T) {
 	t.Run("removed redirect rejects blocked code exchange", fixture.verifyRedirectDuringIssuance)
 	t.Run("application token policy is enforced at issuance", fixture.verifyApplicationPolicy)
 	t.Run("standard profile and address respect consent scopes", fixture.verifyConsentScopes)
-	t.Run("browser origin normalises registered callback", fixture.verifyBrowserOrigin)
+	t.Run("browser origin normalises registered callback and preserves a letters-only subject", fixture.verifyBrowserOrigin)
 	t.Run("browser origin follows the granted native port", fixture.verifyNativeBrowserOrigin)
 	t.Run("family revoke catches concurrent rotation", fixture.verifyFamilyRotationRevocation)
 	t.Run("single session revocation keeps another session's access and refresh grants", fixture.verifySessionIsolation)
@@ -374,9 +379,9 @@ func (fixture *issuanceFixture) verifyConsentScopes(t *testing.T) {
 	}
 }
 
-// verifyBrowserOrigin 验证已注册的可信来源，并拒绝未注册的来源
+// verifyBrowserOrigin 验证可信来源可读取纯字母主体，并拒绝未注册的来源
 func (fixture *issuanceFixture) verifyBrowserOrigin(t *testing.T) {
-	f := newGrantFixture(t, fixture.engine)
+	f := newGrantFixtureForUID(t, fixture.engine, "abcdefghijkl")
 	f.client.Redirects = []string{"https://APP.Example.com:0443/callback"}
 	if _, err := fixture.engine.ID(f.client.ID).Cols("redirects").Update(&f.client); err != nil {
 		t.Fatal(err)

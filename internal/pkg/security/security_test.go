@@ -39,12 +39,15 @@ func TestUIDFormatAndUniqueness(t *testing.T) {
 	seen := make(map[string]bool)
 	for range 10000 {
 		uid := UID()
-		if !ValidUID(uid) || seen[uid] {
+		if !ValidResourceID(uid) || seen[uid] {
 			t.Fatalf("invalid or duplicate UID: %q", uid)
 		}
 		seen[uid] = true
 	}
-	for _, invalid := range []string{"", "abcdefghijkl", "012345678901", "abc123DEF456", "abc123def45-", "abc123def4567"} {
+	if !ValidUID("abcdefghijkl") || ValidResourceID("abcdefghijkl") {
+		t.Fatal("only account UIDs may consist entirely of letters")
+	}
+	for _, invalid := range []string{"", "abcdefghijk", "012345678901", "abc123DEF456", "abc123def45-", "abc123def4567"} {
 		if ValidUID(invalid) {
 			t.Errorf("accepted invalid UID %q", invalid)
 		}

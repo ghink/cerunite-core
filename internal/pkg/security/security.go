@@ -137,33 +137,35 @@ func UUID() string {
 	return xfmt.SprintfGeneric("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
-// UID 生成随机的公共账号标识符
+// UID 为新账号、连接器和媒体资源生成同时含有字母和数字的标识符
 func UID() string {
 	for {
 		value := randomcode.Mixed(12, true, true, false, false)
-		if ValidUID(value) {
+		if ValidResourceID(value) {
 			return value
 		}
 	}
 }
 
-// ValidUID 验证公共标识符格式
+// ValidUID 接受含至少一个小写字母的十二位账号标识符，允许保留纯字母的原始 UID
 func ValidUID(s string) bool {
 	if len(s) != 12 {
 		return false
 	}
-	letter, digit := false, false
+	letter := false
 	for _, c := range []byte(s) {
-		switch {
-		case c >= 'a' && c <= 'z':
+		if c >= 'a' && c <= 'z' {
 			letter = true
-		case c >= '0' && c <= '9':
-			digit = true
-		default:
+		} else if c < '0' || c > '9' {
 			return false
 		}
 	}
-	return letter && digit
+	return letter
+}
+
+// ValidResourceID 保留连接器和媒体资源对数字的要求
+func ValidResourceID(s string) bool {
+	return ValidUID(s) && strings.ContainsAny(s, "0123456789")
 }
 
 // Code 生成随机数字验证码

@@ -33,7 +33,7 @@ func validateMessageRoutes(tx *xorm.Session, routes model.MessageRoutes, field s
 			if id == "" {
 				continue
 			}
-			if !security.ValidUID(id) {
+			if !security.ValidResourceID(id) {
 				return apperrors.WithField(apperrors.ErrFieldChoice, strings.Join([]string{field, channel.name, purpose}, "."))
 			}
 

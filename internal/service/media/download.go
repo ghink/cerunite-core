@@ -19,7 +19,7 @@ type AvatarObject struct {
 
 // OpenAvatar 使用调用者的数据库解决当前活跃头像的存储问题
 func OpenAvatar(ctx context.Context, engine *xorm.Engine, id string) (*AvatarObject, error) {
-	if !security.ValidUID(id) {
+	if !security.ValidResourceID(id) {
 		return nil, apperrors.ErrResourceNotFound
 	}
 

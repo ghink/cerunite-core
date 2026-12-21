@@ -100,7 +100,7 @@ func localProfileAvatar(value, origin string) bool {
 		return false
 	}
 	id, found := strings.CutPrefix(value, data.StrConcat(origin, "/media/avatars/"))
-	return found && security.ValidUID(id)
+	return found && security.ValidResourceID(id)
 }
 
 // UpdateProfile 仅验证并持久化提供的账号资料字段

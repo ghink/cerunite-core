@@ -49,13 +49,13 @@ var avatarDrivers = map[string]storageFactory{
 // keyValid 验证头像存储对象键
 func keyValid(key string) bool {
 	parts := strings.Split(key, "/")
-	return len(parts) == 2 && security.ValidUID(parts[0]) && strings.HasSuffix(parts[1], ".png") &&
-		security.ValidUID(strings.TrimSuffix(parts[1], ".png"))
+	return len(parts) == 2 && security.ValidResourceID(parts[0]) && strings.HasSuffix(parts[1], ".png") &&
+		security.ValidResourceID(strings.TrimSuffix(parts[1], ".png"))
 }
 
 // Open 打开配置好的头像存储驱动程序
 func Open(r connector.Record) (Storage, error) {
-	if r.Capability != "avatar" || !security.ValidUID(r.ID) {
+	if r.Capability != "avatar" || !security.ValidResourceID(r.ID) {
 		return nil, apperrors.ErrAvatarStorageUnavailable
 	}
 
